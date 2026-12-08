@@ -63,6 +63,14 @@ NativeWind (Tailwind for RN) via `className`. Custom colors in `tailwind.config.
 - Required keys listed in `.env.example`: Google OAuth client IDs, Supabase URL/anon key, Gemini API key.
 - Path alias: `@/*` → project root (e.g. `import { vocab } from '@/src/data/vocab'`).
 
+### Guided course (home screen path)
+- Content: `src/data/course/` — `units.ts` (units → lessons, ordered), `sentences.ts`, `script.ts` (Devanagari letters). Lessons reference vocab by `Word.id`. Lesson ids are persisted progress keys: never rename or reuse them.
+- `src/utils/lessonBuilder.ts` turns a lesson into ~10–20 mixed exercises (intro, mcq, match, listenType, build, fillBlank). Pure + seedable (`seededRng`).
+- `src/components/LessonPlayer.tsx` (route `app/path-lesson.tsx?id=`) runs them: wrong answers requeue, SRS sees first attempts only, XP = 20 × first-try correct, new words → `learnWord` on finish.
+- Exercise widgets in `src/components/exercises/` are presentational: `{exercise, checked, onReady(correct|null)}`.
+- Progress: `useCourseStore` (`src/stores/course.ts`), local-only, lessons unlock strictly in order.
+- Content is drafted with `reviewed: false`; `node scripts/export-course.js` writes `docs/course-review.md` for native-speaker review.
+
 ## Domain Notes
 
 - XP: lesson +20/correct, quiz +15/correct, journal +25/save, echo practice +30/complete. Streak auto-updates on any XP-earning activity; resets on missed day.

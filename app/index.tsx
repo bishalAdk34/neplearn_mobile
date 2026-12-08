@@ -4,9 +4,10 @@ import { Link, useRouter } from 'expo-router';
 import BottomNav from '../src/components/BottomNav';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { categories, getWordsByCategory, CATEGORY_META, GUEST_ID } from '../src/data/vocab';
-import { useVocabStore } from '../src/data/vocab';
-import { getContinueCategory } from '../src/data/personalization';
+import { GUEST_ID, useVocabStore } from '../src/data/vocab';
+import { getUnitForLesson } from '../src/data/course/units';
+import { useCourseStore } from '../src/stores/course';
+import CoursePath from '../src/components/CoursePath';
 import { useAuthStore } from '../src/stores/auth';
 import { useSrsStore } from '../src/stores/srs';
 import { useMistakesStore } from '../src/stores/mistakes';
@@ -23,7 +24,7 @@ const Home = () => {
   const insets = useSafeAreaInsets();
   const user = useAuthStore(s => s.user);
   const clearUser = useAuthStore(s => s.clearUser);
-  const { isLearned, learningGoal, learningLevel, userName: onboardingName } = useVocabStore();
+  const onboardingName = useVocabStore(s => s.userName);
   const uid = user?.id || GUEST_ID;
   const [menuVisible, setMenuVisible] = useState(false);
   const [notificationsOn, setNotificationsOn] = useState(false);
@@ -44,15 +45,9 @@ const Home = () => {
     }
   }, [isGuest, uid]);
 
-  const totalLearned = categories.reduce((sum, cat) => {
-    const words = getWordsByCategory(cat);
-    return sum + words.filter(w => isLearned(uid, w.id)).length;
-  }, 0);
-  const totalWords = categories.reduce((sum, cat) => sum + getWordsByCategory(cat).length, 0);
   const localXp = useVocabStore.getState().getLocalXp(uid);
   const localStreak = useVocabStore.getState().getLocalStreak(uid);
   const xp = isGuest ? localXp : (cloudXp ?? 0);
-  const xpToNext = 1500;
   const level = Math.floor((xp) / 500) + 1;
   const streak = isGuest ? localStreak.current : (cloudStreak?.current_streak ?? 0);
 
@@ -74,10 +69,10 @@ const Home = () => {
   const mistakesByUser = useMistakesStore(s => s.mistakesByUser);
   const mistakeCount = Object.values(mistakesByUser[uid] || {}).filter(m => !m.resolved).length;
 
-  const continueRec = useMemo(
-    () => getContinueCategory(learningGoal, learningLevel, id => isLearned(uid, id)),
-    [learningGoal, learningLevel, uid, totalLearned]
-  );
+  // Guided path: subscribe to this user's completions so "Up next" updates.
+  useCourseStore(s => s.completedByUser[uid]);
+  const currentLesson = useCourseStore.getState().getCurrentLesson(uid);
+  const currentUnit = currentLesson ? getUnitForLesson(currentLesson.id) : undefined;
 
   return (
     <View className="flex-1 bg-cream">
@@ -137,170 +132,87 @@ const Home = () => {
           </TouchableOpacity>
         </Modal>
 
-        {/* Tagline */}
-        <View className="px-5 pb-4">
-          <Text className="text-ink text-lg font-semibold">NepLearn</Text>
-          <Text style={{ color: colors.textSecondary }} className="text-sm">Your journey through the peaks of wisdom.</Text>
-        </View>
-
-        {/* Daily Streak Card */}
-        <View className="px-5 mb-6">
-          <View className="bg-brand px-5 py-5" style={{ borderRadius: 24 }}>
-            <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-white/80 text-sm font-semibold tracking-wider">DAILY STREAK</Text>
-              <View className="flex-row items-center">
-                <View style={{ backgroundColor: 'rgba(255,255,255,0.15)' }} className="w-12 h-12 rounded-full items-center justify-center">
-                  <Text className="text-2xl">🔥</Text>
-                </View>
+        {/* Stats row */}
+        <View className="px-5 mb-4 flex-row gap-3">
+          <Link href="/achievements" asChild>
+            <TouchableOpacity className="flex-1 bg-white border border-line px-3 py-3 flex-row items-center" style={{ borderRadius: 16 }}>
+              <Text className="text-xl mr-2">🔥</Text>
+              <View>
+                <Text className="text-ink text-base font-bold">{streak}</Text>
+                <Text style={{ color: colors.textSecondary }} className="text-xs">day streak</Text>
               </View>
-            </View>
-            <Text className="text-white text-4xl font-bold mb-4">{streak} Days</Text>
-            <View className="flex-row items-center justify-between mb-3">
-              <Text className="text-white/90 text-sm">Level {level}: Learner</Text>
-              <Text className="text-white/90 text-sm">{xp} / {xpToNext} XP</Text>
-            </View>
-            <ProgressBar
-              progress={Math.min(xp / xpToNext, 1)}
-              height={8}
-              color={colors.warning}
-              trackColor="rgba(255,255,255,0.2)"
-              style={{ marginBottom: 20 }}
-            />
-            <Link href="/achievements" asChild>
-              <TouchableOpacity style={{ backgroundColor: colors.surface }} className="py-3 rounded-full items-center">
-                <Text className="text-brand font-bold text-base">View Achievements</Text>
-              </TouchableOpacity>
-            </Link>
+            </TouchableOpacity>
+          </Link>
+          <Link href="/progress" asChild>
+            <TouchableOpacity className="flex-1 bg-white border border-line px-3 py-3 flex-row items-center" style={{ borderRadius: 16 }}>
+              <Text className="text-xl mr-2">⭐</Text>
+              <View>
+                <Text className="text-ink text-base font-bold">{xp}</Text>
+                <Text style={{ color: colors.textSecondary }} className="text-xs">Level {level}</Text>
+              </View>
+            </TouchableOpacity>
+          </Link>
+          <View className="flex-1 bg-white border border-line px-3 py-3" style={{ borderRadius: 16 }}>
+            <Text style={{ color: goalMet ? colors.success : colors.ink }} className="text-xs font-bold mb-1">
+              {goalMet ? '✓ Goal met' : 'Daily goal'}
+            </Text>
+            <ProgressBar progress={Math.min(todayXp / dailyGoalXp, 1)} height={8} color={goalMet ? colors.success : colors.primary} />
+            <Text style={{ color: colors.textSecondary }} className="text-xs mt-1">{todayXp}/{dailyGoalXp} XP</Text>
           </View>
         </View>
 
-        {/* Today's Goal */}
-        <View className="px-5 mb-6">
-          <View className="bg-white border border-line p-4" style={{ borderRadius: 20 }}>
-            <View className="flex-row items-center justify-between mb-3">
-              <Text className="text-ink text-base font-semibold">TODAY'S GOAL</Text>
-              <Text style={{ color: goalMet ? colors.success : colors.textSecondary }} className="text-sm font-bold">
-                {goalMet ? '✓ ' : ''}{todayXp} / {dailyGoalXp} XP
-              </Text>
-            </View>
-            <ProgressBar
-              progress={Math.min(todayXp / dailyGoalXp, 1)}
-              height={10}
-              color={goalMet ? colors.success : colors.primary}
-            />
-          </View>
-        </View>
-
-        {/* Practice */}
-        <View className="px-5 mb-6">
-          <Text className="text-ink text-base font-semibold mb-3">PRACTICE</Text>
-          <View className="flex-row gap-3">
-            <Link href="/review" asChild>
-              <TouchableOpacity className="bg-white border border-line p-4 flex-1" style={{ borderRadius: 20 }}>
-                <Text className="text-2xl mb-2">🧠</Text>
-                <Text className="text-ink text-sm font-semibold mb-1">Review</Text>
-                <Text style={{ color: dueCount > 0 ? colors.primary : colors.textSecondary }} className="text-xs font-semibold">
-                  {dueCount > 0 ? `${dueCount} word${dueCount === 1 ? '' : 's'} due` : 'All caught up'}
-                </Text>
-              </TouchableOpacity>
-            </Link>
-            <Link href="/practice-mistakes" asChild>
-              <TouchableOpacity className="bg-white border border-line p-4 flex-1" style={{ borderRadius: 20 }}>
-                <Text className="text-2xl mb-2">🎯</Text>
-                <Text className="text-ink text-sm font-semibold mb-1">Mistakes</Text>
-                <Text style={{ color: mistakeCount > 0 ? colors.primary : colors.textSecondary }} className="text-xs font-semibold">
-                  {mistakeCount > 0 ? `${mistakeCount} to fix` : 'None to fix'}
-                </Text>
-              </TouchableOpacity>
-            </Link>
-          </View>
-        </View>
-
-        {/* Continue Learning */}
-        <View className="px-5 mb-6">
-          <Text className="text-ink text-base font-semibold mb-3">CONTINUE LEARNING</Text>
-          {continueRec ? (
-            <Link href={{ pathname: '/lesson', params: { category: continueRec.cat, recommended: '1' } }} asChild>
-              <TouchableOpacity className="bg-white border border-line p-4 flex-row items-center" style={{ borderRadius: 20 }}>
-                <View style={{ backgroundColor: CATEGORY_META[continueRec.cat].color }} className="w-20 h-20 rounded-xl items-center justify-center mr-4">
-                  <Text className="text-3xl">{CATEGORY_META[continueRec.cat].emoji}</Text>
-                </View>
-                <View className="flex-1">
-                  <Text style={{ color: colors.textSecondary }} className="text-xs mb-1">
-                    {learningGoal ? `Recommended for your ${learningGoal} goal` : 'Keep learning'}
-                  </Text>
-                  <Text className="text-ink text-sm font-semibold mb-2 capitalize">{continueRec.cat}</Text>
-                  <Text style={{ color: colors.warmInk }} className="text-sm font-semibold">{continueRec.learned}/{continueRec.total} words learned</Text>
-                </View>
-                <Text className="text-brand text-xl">→</Text>
-              </TouchableOpacity>
-            </Link>
+        {/* Up next */}
+        <View className="px-5 mb-4">
+          {currentLesson && currentUnit ? (
+            <TouchableOpacity
+              onPress={() => router.push({ pathname: '/path-lesson', params: { id: currentLesson.id } })}
+              style={{ backgroundColor: currentUnit.color, borderRadius: 20 }}
+              className="p-4 flex-row items-center"
+            >
+              <View className="flex-1">
+                <Text className="text-white/80 text-xs font-bold tracking-widest">UP NEXT · {currentUnit.title.toUpperCase()}</Text>
+                <Text className="text-white text-lg font-bold">{currentLesson.title}</Text>
+              </View>
+              <View style={{ backgroundColor: colors.surface, borderRadius: 12 }} className="px-4 py-2">
+                <Text style={{ color: currentUnit.color }} className="font-bold">START</Text>
+              </View>
+            </TouchableOpacity>
           ) : (
-            <Link href="/review" asChild>
-              <TouchableOpacity className="bg-white border border-line p-4 flex-row items-center" style={{ borderRadius: 20 }}>
-                <View className="bg-brand w-20 h-20 rounded-xl items-center justify-center mr-4">
-                  <Text className="text-3xl">🧠</Text>
-                </View>
-                <View className="flex-1">
-                  <Text style={{ color: colors.textSecondary }} className="text-xs mb-1">All categories complete!</Text>
-                  <Text className="text-ink text-sm font-semibold mb-2">Review what you've learned</Text>
-                </View>
-                <Text className="text-brand text-xl">→</Text>
-              </TouchableOpacity>
-            </Link>
+            <View className="bg-white border border-line p-4" style={{ borderRadius: 20 }}>
+              <Text className="text-ink text-base font-bold">🎉 You finished the course so far!</Text>
+              <Text style={{ color: colors.textSecondary }} className="text-sm">Keep your words fresh with Review below.</Text>
+            </View>
           )}
         </View>
 
-        {/* Daily Challenges */}
-        <View className="px-5 mb-10">
-          <Text className="text-ink text-base font-semibold mb-3">DAILY CHALLENGES</Text>
-          <View className="bg-white border border-line overflow-hidden" style={{ borderRadius: 20 }}>
-            {/* Morning Vocab */}
-            <Link href="/morning-vocab" asChild>
-              <TouchableOpacity className="p-4 flex-row items-center border-b border-line">
-                <View style={{ backgroundColor: '#FEE2E2' }} className="w-12 h-12 rounded-full items-center justify-center mr-4">
-                  <Text className="text-xl">📖</Text>
-                </View>
-                <View className="flex-1">
-                  <Text className="text-ink text-sm font-semibold mb-1">Morning Vocab</Text>
-                  <Text style={{ color: colors.textSecondary }} className="text-xs">{learningGoal ? '5 terms picked for you' : 'Review 5 new random terms'}</Text>
-                </View>
-                <Text style={{ color: colors.successDark }} className="text-sm font-bold mr-2">+50 XP</Text>
-                <Text className="text-brand">›</Text>
-              </TouchableOpacity>
-            </Link>
-
-            {/* Echo Practice */}
-            <Link href="/echo-practice" asChild>
-              <TouchableOpacity className="p-4 flex-row items-center border-b border-line">
-                <View style={{ backgroundColor: colors.warmSurface }} className="w-12 h-12 rounded-full items-center justify-center mr-4">
-                  <Text className="text-xl">🗣️</Text>
-                </View>
-                <View className="flex-1">
-                  <Text className="text-ink text-sm font-semibold mb-1">Echo Practice</Text>
-                  <Text style={{ color: colors.textSecondary }} className="text-xs">Listen and repeat 5 phrases</Text>
-                </View>
-                <Text style={{ color: colors.successDark }} className="text-sm font-bold mr-2">+30 XP</Text>
-                <Text className="text-brand">›</Text>
-              </TouchableOpacity>
-            </Link>
-
-            {/* Journal Prompt */}
-            <Link href="/journal" asChild>
-              <TouchableOpacity className="p-4 flex-row items-center">
-                <View style={{ backgroundColor: '#D1FAE5' }} className="w-12 h-12 rounded-full items-center justify-center mr-4">
-                  <Text className="text-xl">📝</Text>
-                </View>
-                <View className="flex-1">
-                  <Text className="text-ink text-sm font-semibold mb-1">Journal Prompt</Text>
-                  <Text style={{ color: colors.textSecondary }} className="text-xs">Write a sentence in Nepali</Text>
-                </View>
-                <Text style={{ color: colors.successDark }} className="text-sm font-bold mr-2">+20 XP</Text>
-                <Text className="text-brand">›</Text>
-              </TouchableOpacity>
-            </Link>
-          </View>
+        {/* Practice strip */}
+        <View className="px-5 mb-6 flex-row gap-3">
+          <Link href="/review" asChild>
+            <TouchableOpacity className="bg-white border border-line px-3 py-3 flex-1 flex-row items-center" style={{ borderRadius: 16 }}>
+              <Text className="text-xl mr-2">🧠</Text>
+              <View className="flex-1">
+                <Text className="text-ink text-sm font-semibold">Review</Text>
+                <Text style={{ color: dueCount > 0 ? colors.primary : colors.textSecondary }} className="text-xs font-semibold">
+                  {dueCount > 0 ? `${dueCount} due` : 'All caught up'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </Link>
+          <Link href="/practice-mistakes" asChild>
+            <TouchableOpacity className="bg-white border border-line px-3 py-3 flex-1 flex-row items-center" style={{ borderRadius: 16 }}>
+              <Text className="text-xl mr-2">🎯</Text>
+              <View className="flex-1">
+                <Text className="text-ink text-sm font-semibold">Mistakes</Text>
+                <Text style={{ color: mistakeCount > 0 ? colors.primary : colors.textSecondary }} className="text-xs font-semibold">
+                  {mistakeCount > 0 ? `${mistakeCount} to fix` : 'None'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </Link>
         </View>
+
+        {/* Guided path */}
+        <CoursePath uid={uid} />
       </ScrollView>
 
       {/* Bottom Navigation */}

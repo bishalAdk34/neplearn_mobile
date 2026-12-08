@@ -10,10 +10,10 @@ import {
 } from './vocab';
 
 export const GOAL_CATEGORY_PRIORITY: Record<LearningGoal, Category[]> = {
-  travel: ['greetings', 'directions', 'transport', 'food', 'numbers', 'shopping', 'places', 'questions', 'weather', 'time', 'health', 'days', 'months', 'emotions', 'verbs', 'adjectives', 'clothing', 'colors', 'body', 'family', 'animals'],
-  family: ['family', 'greetings', 'emotions', 'food', 'health', 'body', 'verbs', 'questions', 'time', 'days', 'clothing', 'months', 'adjectives', 'weather', 'numbers', 'shopping', 'colors', 'places', 'transport', 'directions', 'animals'],
-  business: ['greetings', 'numbers', 'days', 'months', 'time', 'questions', 'transport', 'shopping', 'verbs', 'places', 'directions', 'adjectives', 'health', 'emotions', 'weather', 'food', 'clothing', 'colors', 'family', 'body', 'animals'],
-  culture: ['greetings', 'places', 'food', 'family', 'clothing', 'animals', 'days', 'months', 'weather', 'adjectives', 'emotions', 'verbs', 'questions', 'shopping', 'colors', 'time', 'transport', 'numbers', 'health', 'directions', 'body'],
+  travel: ['greetings', 'directions', 'transport', 'food', 'numbers', 'shopping', 'places', 'questions', 'weather', 'time', 'health', 'days', 'months', 'emotions', 'verbs', 'adjectives', 'clothing', 'colors', 'body', 'family', 'animals', 'people'],
+  family: ['family', 'greetings', 'emotions', 'food', 'health', 'body', 'verbs', 'questions', 'time', 'days', 'clothing', 'months', 'adjectives', 'weather', 'numbers', 'shopping', 'colors', 'places', 'transport', 'directions', 'animals', 'people'],
+  business: ['greetings', 'numbers', 'days', 'months', 'time', 'questions', 'transport', 'shopping', 'verbs', 'places', 'directions', 'adjectives', 'health', 'emotions', 'weather', 'food', 'clothing', 'colors', 'family', 'body', 'animals', 'people'],
+  culture: ['greetings', 'places', 'food', 'family', 'clothing', 'animals', 'days', 'months', 'weather', 'adjectives', 'emotions', 'verbs', 'questions', 'shopping', 'colors', 'time', 'transport', 'numbers', 'health', 'directions', 'body', 'people'],
 };
 
 export const CATEGORY_DIFFICULTY: Record<Category, LearningLevel> = {
@@ -38,6 +38,7 @@ export const CATEGORY_DIFFICULTY: Record<Category, LearningLevel> = {
   health: 'intermediate',
   emotions: 'beginner',
   clothing: 'beginner',
+  people: 'beginner',
 };
 
 const GOAL_PHRASES: Record<LearningGoal, string> = {

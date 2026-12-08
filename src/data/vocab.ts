@@ -174,7 +174,7 @@ export const categories = [
   'greetings', 'numbers', 'colors', 'family', 'food',
   'directions', 'days', 'time', 'adjectives', 'places',
   'verbs', 'questions', 'body', 'animals', 'months',
-  'weather', 'transport', 'shopping', 'health', 'emotions', 'clothing',
+  'weather', 'transport', 'shopping', 'health', 'emotions', 'clothing', 'people',
 ] as const;
 
 export type Category = (typeof categories)[number];
@@ -201,6 +201,7 @@ export const CATEGORY_META: Record<Category, { emoji: string; color: string }> =
   health: { emoji: '🩺', color: '#34D399' },
   emotions: { emoji: '💛', color: '#FBBF24' },
   clothing: { emoji: '👕', color: '#F472B6' },
+  people: { emoji: '🧑‍🤝‍🧑', color: '#B45309' },
 };
 
 export const vocab: Word[] = [
@@ -581,6 +582,23 @@ export const vocab: Word[] = [
   { id: 325, english: 'Cry', nepali: 'रुनु', roman: 'Runu', category: 'verbs', image: '😭' },
   { id: 326, english: 'Wait', nepali: 'पर्खनु', roman: 'Parkhanu', category: 'verbs', image: '⏳' },
   { id: 327, english: 'Understand', nepali: 'बुझ्नु', roman: 'Bujhnu', category: 'verbs', image: '💡' },
+
+  // Course additions (guided path) — drafted, pending native-speaker review
+  { id: 328, english: 'I', nepali: 'म', roman: 'Ma', category: 'people', image: '🙋' },
+  { id: 329, english: 'You (friend, equal)', nepali: 'तिमी', roman: 'Timi', category: 'people', image: '🧑' },
+  { id: 330, english: 'You (respectful)', nepali: 'तपाईं', roman: 'Tapai', category: 'people', image: '🙇' },
+  { id: 331, english: 'You (very close / child)', nepali: 'तँ', roman: 'Ta', category: 'people', image: '🧒' },
+  { id: 332, english: 'My', nepali: 'मेरो', roman: 'Mero', category: 'people', image: '👆' },
+  { id: 333, english: 'Your (respectful)', nepali: 'तपाईंको', roman: 'Tapaiko', category: 'people', image: '👉' },
+  { id: 334, english: 'Name', nepali: 'नाम', roman: 'Naam', category: 'people', image: '🏷️' },
+  { id: 335, english: 'This', nepali: 'यो', roman: 'Yo', category: 'people', image: '👇' },
+  { id: 336, english: 'Elder brother', nepali: 'दाइ', roman: 'Dai', category: 'family', image: '👨' },
+  { id: 337, english: 'Younger brother', nepali: 'भाइ', roman: 'Bhai', category: 'family', image: '👦' },
+  { id: 338, english: 'Elder sister', nepali: 'दिदी', roman: 'Didi', category: 'family', image: '👩' },
+  { id: 339, english: 'Younger sister', nepali: 'बहिनी', roman: 'Bahini', category: 'family', image: '👧' },
+  { id: 340, english: 'Delicious', nepali: 'मीठो', roman: 'Mitho', category: 'food', image: '😋' },
+  { id: 341, english: 'Dal bhat (rice & lentils)', nepali: 'दाल भात', roman: 'Daal bhaat', category: 'food', image: '🍛' },
+  { id: 342, english: '(I) want / need', nepali: 'चाहियो', roman: 'Chahiyo', category: 'shopping', image: '🙏' },
 ];
 
 const wordsByCategoryCache = new Map<string, Word[]>();

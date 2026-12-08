@@ -260,6 +260,14 @@ export default function RootLayout() {
               />
 
               <Stack.Screen
+                name="path-lesson"
+                options={{
+                  headerShown: false,
+                  gestureEnabled: false,
+                }}
+              />
+
+              <Stack.Screen
                 name="profile"
                 options={{
                   headerShown: false,
