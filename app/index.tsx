@@ -16,8 +16,32 @@ import { useDailyXpStore } from '../src/services/xp';
 import { getPrefs } from '../src/services/notifications';
 import { getTotalXp, getStreak } from '../src/services/db';
 import { colors } from '../src/theme';
-import { ProgressBar } from '../src/components/ui';
 import { QuickActionsModal } from '../src/components/QuickActionsModal';
+import Svg, { Circle } from 'react-native-svg';
+
+/** Small circular daily-goal meter, sized to sit where the emoji icons do. */
+function GoalRing({ progress, met }: { progress: number; met: boolean }) {
+  const size = 28;
+  const stroke = 4;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const color = met ? colors.success : colors.primary;
+  return (
+    <View style={{ width: size, height: size, marginRight: 8, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.border} strokeWidth={stroke} fill="none" />
+        {progress > 0 && <Circle
+          cx={size / 2} cy={size / 2} r={r}
+          stroke={color} strokeWidth={stroke} fill="none"
+          strokeDasharray={`${c} ${c}`}
+          strokeDashoffset={c * (1 - progress)}
+          strokeLinecap="round"
+        />}
+      </Svg>
+      {met && <Ionicons name="checkmark" size={14} color={colors.success} />}
+    </View>
+  );
+}
 
 const Home = () => {
   const router = useRouter();
@@ -152,12 +176,16 @@ const Home = () => {
               </View>
             </TouchableOpacity>
           </Link>
-          <View className="flex-1 bg-white border border-line px-3 py-3" style={{ borderRadius: 16 }}>
-            <Text style={{ color: goalMet ? colors.success : colors.ink }} className="text-xs font-bold mb-1">
-              {goalMet ? '✓ Goal met' : 'Daily goal'}
-            </Text>
-            <ProgressBar progress={Math.min(todayXp / dailyGoalXp, 1)} height={8} color={goalMet ? colors.success : colors.primary} />
-            <Text style={{ color: colors.textSecondary }} className="text-xs mt-1">{todayXp}/{dailyGoalXp} XP</Text>
+          <View className="flex-1 bg-white border border-line px-3 py-3 flex-row items-center" style={{ borderRadius: 16 }}>
+            <GoalRing progress={Math.min(todayXp / dailyGoalXp, 1)} met={goalMet} />
+            <View className="flex-1">
+              <Text className="text-ink text-base font-bold" numberOfLines={1}>
+                {todayXp}<Text style={{ color: colors.textSecondary }} className="text-xs font-normal">/{dailyGoalXp}</Text>
+              </Text>
+              <Text style={{ color: goalMet ? colors.success : colors.textSecondary }} className="text-xs" numberOfLines={1}>
+                {goalMet ? 'Goal met!' : 'XP today'}
+              </Text>
+            </View>
           </View>
         </View>
 
