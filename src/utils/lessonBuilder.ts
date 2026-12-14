@@ -71,7 +71,7 @@ function recognitionMcq(word: Word, pool: Word[], rng: Rng, key: string): McqExe
   return {
     type: 'mcq', key, wordIds: [word.id],
     instruction: 'What does this mean?',
-    prompt: word.nepali, promptSub: word.roman, image: word.image,
+    prompt: word.nepali, promptSub: word.roman, art: word,
     tts: { text: word.nepali, lang: 'ne-NP' },
     options, answerId: String(word.id), answerText: word.english,
   };
@@ -86,7 +86,7 @@ function productionMcq(word: Word, pool: Word[], rng: Rng, key: string): McqExer
   return {
     type: 'mcq', key, wordIds: [word.id],
     instruction: 'Choose the Nepali',
-    prompt: word.english, image: word.image,
+    prompt: word.english, art: word,
     options, answerId: String(word.id), answerText: `${word.nepali} (${word.roman})`,
   };
 }

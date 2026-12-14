@@ -4,7 +4,8 @@ import { colors, shadows } from '../../theme';
 import { speak } from '../../services/tts';
 import { hapticLight } from '../../utils/haptics';
 import type { McqExercise } from '../../data/course/types';
-import { ExerciseProps, Instruction, OptionButton, SpeakButton, WordImage } from './common';
+import { ExerciseProps, Instruction, OptionButton, SpeakButton } from './common';
+import WordArt from '../WordArt';
 
 export default function MultipleChoice({ exercise, checked, onReady }: ExerciseProps<McqExercise>) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -26,7 +27,7 @@ export default function MultipleChoice({ exercise, checked, onReady }: ExerciseP
     <View>
       <Instruction>{exercise.instruction}</Instruction>
       <View style={{ backgroundColor: colors.surface, borderRadius: 24, ...shadows.card }} className="p-5 mb-6 items-center">
-        <WordImage image={exercise.image} size={80} />
+        {exercise.art ? <WordArt word={exercise.art} size={88} marginBottom={12} /> : null}
         <Text className="text-brand text-3xl font-bold text-center" style={{ lineHeight: 44 }}>{exercise.prompt}</Text>
         {exercise.promptSub ? (
           <Text style={{ color: colors.textSecondary }} className="text-base mt-1">{exercise.promptSub}</Text>

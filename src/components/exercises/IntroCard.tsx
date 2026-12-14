@@ -3,7 +3,8 @@ import { View, Text } from 'react-native';
 import { colors, shadows } from '../../theme';
 import { speak } from '../../services/tts';
 import type { IntroExercise } from '../../data/course/types';
-import { ExerciseProps, Instruction, SpeakButton, WordImage } from './common';
+import { ExerciseProps, Instruction, SpeakButton } from './common';
+import WordArt from '../WordArt';
 
 export default function IntroCard({ exercise, onReady }: ExerciseProps<IntroExercise>) {
   const { word } = exercise;
@@ -21,7 +22,7 @@ export default function IntroCard({ exercise, onReady }: ExerciseProps<IntroExer
       </View>
       <Instruction>{word.english}</Instruction>
       <View style={{ backgroundColor: colors.surface, borderRadius: 24, ...shadows.card }} className="p-6 items-center">
-        <WordImage image={word.image} size={112} />
+        <WordArt word={word} size={128} />
         <Text className="text-brand text-4xl font-bold text-center" style={{ lineHeight: 52 }}>{word.nepali}</Text>
         <Text style={{ color: colors.textSecondary }} className="text-lg mb-4">{word.roman}</Text>
         <SpeakButton text={word.nepali} lang="ne-NP" />

@@ -8,7 +8,10 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "test": "jest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "audio": "tsx scripts/generate-audio.ts",
+    "images:fetch": "tsx scripts/word-images/fetch.js",
+    "images:build": "tsx scripts/word-images/build.js"
   },
   "dependencies": {
     "@dev-amirzubair/react-native-voice": "^1.0.4",
@@ -52,7 +55,9 @@
     "babel-preset-expo": "~54.0.11",
     "jest": "~29.7.0",
     "jest-expo": "~54.0.17",
+    "msedge-tts": "^2.1.1",
     "sharp": "^0.35.4",
+    "tsx": "^4.23.16",
     "typescript": "~5.9.2"
   },
   "jest": {

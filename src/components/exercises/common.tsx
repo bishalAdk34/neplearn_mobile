@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { colors } from '../../theme';
 import { speak } from '../../services/tts';
 import type { TtsLang } from '../../data/course/types';
@@ -11,16 +11,6 @@ export interface ExerciseProps<E> {
   checked: boolean;
   /** Report the current answer: true/false when answerable, null when not ready yet. */
   onReady: (correct: boolean | null) => void;
-}
-
-export function WordImage({ image, size = 96 }: { image?: string; size?: number }) {
-  if (!image) return null;
-  if (image.startsWith('http')) {
-    return <Image source={{ uri: image }} style={{ width: size, height: size, borderRadius: 16, marginBottom: 12 }} />;
-  }
-  return (
-    <Text style={{ fontSize: size * 0.6, lineHeight: size * 0.8, marginBottom: 8, textAlign: 'center' }}>{image}</Text>
-  );
 }
 
 export function SpeakButton({ text, lang, size = 44 }: { text: string; lang: TtsLang; size?: number }) {

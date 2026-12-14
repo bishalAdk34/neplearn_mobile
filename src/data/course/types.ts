@@ -81,7 +81,8 @@ export interface McqExercise extends BaseExercise {
   instruction: string;
   prompt: string;
   promptSub?: string;
-  image?: string;
+  /** Word whose picture is shown above the prompt (see components/WordArt). */
+  art?: { id: number; english: string; category: string };
   tts?: { text: string; lang: TtsLang };
   options: McqOption[];
   answerId: string;

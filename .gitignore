@@ -44,3 +44,6 @@ src/env.ts
 
 # opencode config
 .opencode/
+
+# Word-picture candidates (scripts/word-images/fetch.js)
+output/word-images/

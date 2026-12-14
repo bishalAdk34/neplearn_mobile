@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { speak } from '../services/tts';
+import WordArt from './WordArt';
 import { colors } from '../theme';
 import { ProgressBar } from './ui';
 import { hapticSuccess, hapticError } from '../utils/haptics';
@@ -125,7 +126,7 @@ export const QuizSession = ({
 
         <View className="px-5 mb-8 items-center">
           <View style={{ backgroundColor: colors.surface, borderRadius: 24, borderWidth: 2, borderColor: colors.border }} className="p-6 w-full items-center shadow-sm">
-            <Text className="text-5xl mb-4 text-center" style={{ lineHeight: 60, paddingVertical: 4 }}>{q.image?.startsWith('http') ? '💡' : q.image || '💡'}</Text>
+            <WordArt word={q} size={112} />
             <Text className="text-ink text-3xl font-bold mb-1">{df!.promptText}</Text>
             {df!.promptRoman && <Text style={{ color: colors.textSecondary }} className="text-lg">{df!.promptRoman}</Text>}
           </View>

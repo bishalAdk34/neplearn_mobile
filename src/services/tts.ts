@@ -1,6 +1,8 @@
 import * as Speech from 'expo-speech';
 import { Audio } from 'expo-av';
 import { useSettingsStore, TTS_RATES } from '../stores/settings';
+import { neAudio } from '../data/audioManifest';
+import { audioKey } from '../utils/audioKey';
 
 const URL_PLAYBACK_TIMEOUT_MS = 15000;
 
@@ -49,12 +51,58 @@ async function speakViaUrl(text: string, lang: string): Promise<void> {
   }
 }
 
+/** The bundled clip currently playing, so a new tap stops it instead of overlapping. */
+let currentClip: Audio.Sound | null = null;
+
+/** Bundled neural-voice clip for this text, if scripts/generate-audio.ts made one. */
+export function getBundledClip(text: string): number | undefined {
+  return neAudio[audioKey(text)];
+}
+
+async function playBundled(asset: number, rate: number): Promise<void> {
+  if (currentClip) {
+    const prev = currentClip;
+    currentClip = null;
+    await prev.stopAsync().catch(() => {});
+    await prev.unloadAsync().catch(() => {});
+  }
+  await Audio.setAudioModeAsync({ playsInSilentModeIOS: true });
+  const { sound } = await Audio.Sound.createAsync(asset, { shouldPlay: false });
+  currentClip = sound;
+  if (rate !== 1) await sound.setRateAsync(rate, true).catch(() => {});
+  await new Promise<void>((resolve) => {
+    sound.setOnPlaybackStatusUpdate((status) => {
+      if ((status.isLoaded && status.didJustFinish) || (!status.isLoaded && status.error)) {
+        if (currentClip === sound) currentClip = null;
+        sound.unloadAsync().catch(() => {});
+        resolve();
+      }
+    });
+    sound.playAsync().catch(() => resolve());
+  });
+}
+
 export async function speak(
   text: string,
   lang: string = 'ne-NP',
   opts?: { rate?: number }
 ): Promise<void> {
   const rate = opts?.rate ?? TTS_RATES[useSettingsStore.getState().ttsSpeed];
+
+  if (lang === 'ne-NP') {
+    const clip = getBundledClip(text);
+    if (clip !== undefined) {
+      try {
+        // TTS_RATES are tuned for robotic device voices (normal = 0.8). Clips are already
+        // at a learner pace, so treat "normal" as 1x and scale the others relative to it.
+        const clipRate = Math.min(2, Math.max(0.5, rate / TTS_RATES.normal));
+        await playBundled(clip, clipRate);
+        return;
+      } catch (error) {
+        console.warn('Bundled clip failed, falling back to TTS:', error);
+      }
+    }
+  }
 
   try {
     const voices = await Speech.getAvailableVoicesAsync();

@@ -1,12 +1,12 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, Image, Animated, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, Animated, TouchableOpacity, Alert } from 'react-native';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getWordsByCategory, shuffle, GUEST_ID } from '../../src/data/vocab';
 import { speak } from '../../src/services/tts';
-import { getWordImage } from '../../src/services/image';
+import WordArt from '../../src/components/WordArt';
 import { useVocabStore } from '../../src/data/vocab';
 import { useAuthStore } from '../../src/stores/auth';
 import { useSrsStore } from '../../src/stores/srs';
@@ -29,42 +29,12 @@ const Flashcards = () => {
   const words = useMemo(() => shuffle(getWordsByCategory(category)), [category]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [imgUrl, setImgUrl] = useState<string | null>(null);
-  const [loadingImg, setLoadingImg] = useState(false);
   const slideAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(1)).current;
 
   const word = words[currentIndex];
   const df = word ? getDirectionFields(word, direction) : null;
 
-  useEffect(() => {
-    let cancelled = false;
-    if (word.image?.startsWith('http')) {
-      setImgUrl(word.image);
-      setLoadingImg(false);
-    } else if (word.image) {
-      // emoji already provided, no need to hit network
-      setImgUrl(null);
-      setLoadingImg(false);
-    } else {
-      setImgUrl(null);
-      setLoadingImg(true);
-      getWordImage(word.english)
-        .then(url => {
-          if (cancelled) return;
-          setImgUrl(url);
-          setLoadingImg(false);
-        })
-        .catch(() => {
-          if (cancelled) return;
-          setImgUrl(null);
-          setLoadingImg(false);
-        });
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, [word.english, word.image]);
 
   const speakWord = useCallback((text: string) => {
     speak(text, 'ne-NP').catch(() =>
@@ -163,26 +133,14 @@ const Flashcards = () => {
           >
             {!revealed ? (
               <View className="items-center">
-                {loadingImg ? (
-                  <ActivityIndicator size="large" color="#6366F1" style={{ height: 80 }} />
-                ) : imgUrl ? (
-                  <Image source={{ uri: imgUrl }} style={{ width: '100%', aspectRatio: 16 / 9 }} className="rounded-xl mb-4" resizeMode="contain" onError={() => setImgUrl(null)} />
-                ) : (
-                  <Text className="text-6xl mb-4 text-center" style={{ lineHeight: 72, paddingVertical: 4 }}>{word.image || '💡'}</Text>
-                )}
+                <WordArt word={word} size={144} />
                 <Text className="text-3xl font-bold text-[#0F172A] text-center">{df!.promptText}</Text>
                 {df!.promptRoman && <Text className="text-base text-[#94A3B8] mt-1">({df!.promptRoman})</Text>}
                 <Text className="text-base text-[#94A3B8] mt-4">Tap to reveal {direction === 'ne-to-en' ? 'English' : 'Nepali'}</Text>
               </View>
             ) : (
               <View className="items-center">
-                {loadingImg ? (
-                  <ActivityIndicator size="large" color="#6366F1" style={{ height: 80 }} />
-                ) : imgUrl ? (
-                  <Image source={{ uri: imgUrl }} style={{ width: '100%', aspectRatio: 16 / 9 }} className="rounded-xl mb-3" resizeMode="contain" onError={() => setImgUrl(null)} />
-                ) : (
-                  <Text className="text-5xl mb-3 text-center" style={{ lineHeight: 56, paddingVertical: 4 }}>{word.image || '💡'}</Text>
-                )}
+                <WordArt word={word} size={144} />
                 <Text className="text-4xl font-bold text-[#4F46E5] text-center mb-3">{df!.answerText}</Text>
                 {direction !== 'ne-to-en' && <Text className="text-xl text-[#64748B] text-center">({word.roman})</Text>}
                 <Button

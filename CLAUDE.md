@@ -35,8 +35,7 @@ No lint script exists. Tests live in `__tests__/`; `jest.setup.js` mocks AsyncSt
 - `supabase.ts` — Supabase client.
 - `db.ts` — cloud CRUD: learned words, journal entries, XP, streaks; queues writes when offline.
 - `ai.ts` — Gemini integration, "Aama" tutor persona, offline-aware.
-- `tts.ts` — tries `expo-speech` `ne-NP` voice, falls back to Google TTS URL via `expo-av`.
-- `image.ts` — Wikipedia page-summary thumbnails, in-memory Map cache.
+- `tts.ts` — for `ne-NP`, plays the bundled neural-voice clip from `src/data/audioManifest.ts` (looked up by `audioKey(text)`); otherwise `expo-speech`, then the Google TTS URL via `expo-av`.
 - `network.ts` — `expo-network` wrapper with listener pattern.
 - `offlineQueue.ts` + `syncManager.ts` — offline-first write path (below).
 
@@ -58,6 +57,11 @@ NativeWind (Tailwind for RN) via `className`. Custom colors in `tailwind.config.
 - `adaptiveIcon.backgroundColor` in `app.config.js` must match the source's background (#FBF7EF).
 - `src/components/SplashScreen.tsx` uses the theme colors above plus the kite's crimson #DC143C.
 
+### Word audio & pictures (generated, bundled)
+- Audio: `npm run audio` voices every string from `src/data/audioTexts.ts` with Microsoft's neural Nepali voice (`ne-NP-SagarNeural`) via the free, keyless Edge read-aloud service (`msedge-tts` dev dependency) into `assets/audio/ne/` and regenerates `src/data/audioManifest.ts`. `npm run audio -- --check` fails if any string lacks a clip. Run it after adding Nepali text to data files. A clip with the same name in `assets/audio/ne-human/` overrides the AI clip.
+- Pictures: `npm run images:fetch` (Pixabay candidates from `scripts/word-images/queries.json` → `output/word-images/review.html`), pick and export to `scripts/word-images/picks.json`, then `npm run images:build` → `assets/words/<id>.webp` + `src/data/wordImages.ts`.
+- Never edit the generated manifests by hand. API keys for these scripts live in `.env` and must not be added to `app.config.js`.
+
 ### Config
 - Flow: `.env` → `app.config.js` (`process.env` → `expo.extra`) → `src/config.ts` (reads via `expo-constants`).
 - Required keys listed in `.env.example`: Google OAuth client IDs, Supabase URL/anon key, Gemini API key.
@@ -75,7 +79,7 @@ NativeWind (Tailwind for RN) via `className`. Custom colors in `tailwind.config.
 
 - XP: lesson +20/correct, quiz +15/correct, journal +25/save, echo practice +30/complete. Streak auto-updates on any XP-earning activity; resets on missed day.
 - Quiz caps at 10 questions per session; correct answers auto-mark words as learned via `learnWord`.
-- `Word.image` is either an emoji string or an HTTP URL — code branches on `.startsWith('http')`.
+- Word pictures: always render via `src/components/WordArt.tsx` (bundled illustration, colour swatch, Devanagari numeral, or nothing). Never show `Word.image` emojis on word screens. The pure vocab data lives in `src/data/vocabList.ts` (re-exported by `vocab.ts`) so Node scripts can import it.
 - Category metadata (emoji, color) lives in `CATEGORY_META` in `src/data/vocab.ts`, shared by all screens.
 
 ## See Also

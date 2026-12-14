@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { getRecommendedWords } from '../src/data/personalization';
 import { useAuthStore } from '../src/stores/auth';
 import { useSrsStore } from '../src/stores/srs';
 import { speak } from '../src/services/tts';
+import WordArt from '../src/components/WordArt';
 import { awardXp } from '../src/services/xp';
 import { colors } from '../src/theme';
 import { ProgressBar } from '../src/components/ui';
@@ -123,11 +124,7 @@ const MorningVocab = () => {
 
         <View className="px-5 mb-8 items-center">
           <View style={{ backgroundColor: colors.surface, borderRadius: 24, borderWidth: 2, borderColor: isAnswerChecked ? (isCorrect ? colors.success : colors.danger) : colors.border }} className="p-6 w-full items-center shadow-sm">
-            {currentWord.image?.startsWith('http') ? (
-              <Image source={{ uri: currentWord.image }} className="w-32 h-32 rounded-xl mb-4" />
-            ) : (
-              <Text className="text-6xl mb-4 text-center" style={{ lineHeight: 72, paddingVertical: 4 }}>{currentWord.image || '📖'}</Text>
-            )}
+            <WordArt word={currentWord} size={128} />
             <Text className="text-brand text-4xl font-bold mb-1">{df!.promptText}</Text>
             {df!.promptRoman && <Text style={{ color: colors.textSecondary }} className="text-lg">{df!.promptRoman}</Text>}
             <TouchableOpacity className="mt-4" onPress={() => speak(df!.ttsText, df!.ttsLang)}>

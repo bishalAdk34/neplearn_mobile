@@ -1,12 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, Image, TouchableOpacity, Animated, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, Animated } from 'react-native';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getWordsByCategory, GUEST_ID } from '../../src/data/vocab';
 import { speak } from '../../src/services/tts';
-import { getWordImage } from '../../src/services/image';
+import WordArt from '../../src/components/WordArt';
 import { useVocabStore } from '../../src/data/vocab';
 import { useAuthStore } from '../../src/stores/auth';
 import { useSrsStore } from '../../src/stores/srs';
@@ -32,8 +32,6 @@ const Quiz = () => {
   const [currentQ, setCurrentQ] = useState(0);
   const [score, setScore] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
-  const [imgUrl, setImgUrl] = useState<string | null>(null);
-  const [loadingImg, setLoadingImg] = useState(false);
   const shakeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -62,31 +60,6 @@ const Quiz = () => {
     }
   }, [reverse, q]);
 
-  useEffect(() => {
-    if (!q || reverse) return;
-    let cancelled = false;
-    if (q.image?.startsWith('http')) {
-      setImgUrl(q.image);
-      setLoadingImg(false);
-    } else {
-      setImgUrl(null);
-      setLoadingImg(true);
-      getWordImage(q.english)
-        .then(url => {
-          if (cancelled) return;
-          setImgUrl(url);
-          setLoadingImg(false);
-        })
-        .catch(() => {
-          if (cancelled) return;
-          setImgUrl(null);
-          setLoadingImg(false);
-        });
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, [q]);
 
   const selectAnswer = (opt: string) => {
     if (selected) return;
@@ -171,13 +144,7 @@ const Quiz = () => {
             </TouchableOpacity>
           ) : (
             <>
-              {loadingImg ? (
-                <ActivityIndicator size="large" color="#6366F1" style={{ height: 80 }} />
-              ) : imgUrl ? (
-                <Image source={{ uri: imgUrl }} style={{ width: '100%', aspectRatio: 16 / 9 }} className="rounded-xl mb-3" resizeMode="contain" />
-              ) : (
-                <Text className="text-5xl mb-2 text-center" style={{ lineHeight: 56, paddingVertical: 4 }}>{q.image || '💡'}</Text>
-              )}
+              <WordArt word={q} size={112} />
               <TouchableOpacity onPress={speakWord} className="flex-row items-center mb-6">
                 <Text className="text-3xl font-bold text-[#0F172A] mr-2">{q.english}</Text>
                 <Text className="text-2xl">🔊</Text>
