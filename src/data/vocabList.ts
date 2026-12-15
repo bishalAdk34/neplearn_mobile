@@ -53,7 +53,7 @@ export const vocab: Word[] = [
   { id: 6, english: 'No', nepali: 'होइन', roman: 'Hoina', category: 'greetings', image: '❌' },
   { id: 7, english: 'Sorry', nepali: 'माफ गर्नुहोस्', roman: 'Maaf garnuhos', category: 'greetings', image: '😔' },
   { id: 8, english: 'Good morning', nepali: 'शुभ प्रभात', roman: 'Shubha prabhat', category: 'greetings', image: '🌅' },
-  { id: 9, english: 'How are you?', nepali: 'तपाईं कस्तो हुनुहुन्छ?', roman: 'Tapai kasto hunuhunchha?', category: 'greetings', image: '🤔' },
+  { id: 9, english: 'How are you?', nepali: 'तपाईंलाई कस्तो छ?', roman: 'Tapailai kasto chha?', category: 'greetings', image: '🤔' },
   { id: 10, english: 'Fine', nepali: 'ठीक छ', roman: 'Thik chha', category: 'greetings', image: '👍' },
   { id: 11, english: 'Good evening', nepali: 'शुभ सन्ध्या', roman: 'Shubha sandhya', category: 'greetings', image: '🌆' },
   { id: 12, english: 'Good night', nepali: 'शुभ रात्री', roman: 'Shubha ratri', category: 'greetings', image: '🌙' },

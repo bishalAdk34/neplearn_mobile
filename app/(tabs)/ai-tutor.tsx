@@ -13,6 +13,7 @@ import { awardXp } from '../../src/services/xp';
 import { GUEST_ID } from '../../src/data/vocab';
 import { buildLearnerProfileContext } from '../../src/data/personalization';
 import { useNetworkState } from '../../src/hooks/useNetworkState';
+import { useKeyboardInset } from '../../src/hooks/useKeyboardInset';
 import type { ChatMessage } from '../../src/services/ai';
 import { colors } from '../../src/theme';
 import { TypingDots, MessageBubble } from '../../src/components/ChatView';
@@ -27,6 +28,7 @@ const QUICK_ACTIONS = [
 const AITutor = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const keyboardInset = useKeyboardInset();
   const user = useAuthStore(s => s.user);
   const { isOffline: networkOffline } = useNetworkState();
   const learnedByUser = useVocabStore(s => s.learnedByUser);
@@ -101,6 +103,14 @@ const AITutor = () => {
       setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
     }
   }, [messages.length]);
+
+  // Keep the latest message visible when the keyboard shrinks the chat.
+  useEffect(() => {
+    if (keyboardInset > 0 && messages.length > 0) {
+      const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+      return () => clearTimeout(timer);
+    }
+  }, [keyboardInset]);
 
   const handleSend = useCallback(async (text: string) => {
     if (!text.trim() || isLoading || !currentConversationId) return;
@@ -236,6 +246,7 @@ const AITutor = () => {
 
       <KeyboardAvoidingView
         className="flex-1"
+        style={{ paddingBottom: keyboardInset }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
       >
@@ -282,8 +293,14 @@ const AITutor = () => {
         </ScrollView>
 
         <View
-          className="flex-row items-center px-4 py-3 mb-8"
-          style={{ backgroundColor: colors.surface, borderTopWidth: 1, borderColor: colors.border }}
+          className="flex-row items-center px-4 py-3"
+          style={{
+            backgroundColor: colors.surface,
+            borderTopWidth: 1,
+            borderColor: colors.border,
+            // Clears the raised centre button of the tab bar, which is hidden while typing.
+            marginBottom: keyboardInset > 0 ? 0 : 32,
+          }}
         >
           <TextInput
             className="flex-1 h-11 px-4 rounded-full text-base"

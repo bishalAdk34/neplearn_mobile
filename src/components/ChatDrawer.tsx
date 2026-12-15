@@ -59,6 +59,25 @@ export const ChatDrawer = ({ visible, onClose, userId }: Props) => {
     ]).start(() => onClose());
   };
 
+  // Blocks a double tap from creating two chats while the first one is saving.
+  const creatingRef = useRef(false);
+
+  const handleNewChat = async () => {
+    if (creatingRef.current) return;
+    creatingRef.current = true;
+    handleClose();
+    try {
+      await newConversation(userId);
+    } finally {
+      creatingRef.current = false;
+    }
+  };
+
+  const handleSelect = (id: string) => {
+    switchConversation(userId, id);
+    handleClose();
+  };
+
   const startRename = (item: StoredConversation) => {
     setEditingId(item.id);
     setEditingText(item.title);
@@ -85,7 +104,7 @@ export const ChatDrawer = ({ visible, onClose, userId }: Props) => {
     return (
       <TouchableOpacity
         activeOpacity={0.7}
-        onPress={() => !isEditing && switchConversation(userId, item.id)}
+        onPress={() => !isEditing && handleSelect(item.id)}
         className="flex-row items-center px-4 py-3 rounded-2xl mb-1"
         style={{ backgroundColor: isActive ? colors.mutedSurface : 'transparent' }}
       >
@@ -126,7 +145,7 @@ export const ChatDrawer = ({ visible, onClose, userId }: Props) => {
   };
 
   return (
-    <Modal visible={visible} transparent animationType="none">
+    <Modal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
       <View className="flex-1 flex-row">
         <Animated.View
           style={{
@@ -144,7 +163,7 @@ export const ChatDrawer = ({ visible, onClose, userId }: Props) => {
           </View>
 
           <TouchableOpacity
-            onPress={() => newConversation(userId)}
+            onPress={handleNewChat}
             className="flex-row items-center justify-center py-3 rounded-full mb-4"
             style={{ backgroundColor: colors.primary }}
           >

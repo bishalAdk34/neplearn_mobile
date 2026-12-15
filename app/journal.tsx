@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Keyboard } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../src/stores/auth';
 import { GUEST_ID } from '../src/data/vocab';
@@ -9,6 +9,7 @@ import { awardXp } from '../src/services/xp';
 import { speak } from '../src/services/tts';
 import { ScreenHeader } from '../src/components/ui';
 import { colors } from '../src/theme';
+import { useKeyboardInset } from '../src/hooks/useKeyboardInset';
 
 const prompts = [
   { nepali: 'आज तपाईंको दिन कस्तो थियो?', roman: 'Aaja tapaiko din kasto thiyo?', english: 'How was your day today?' },
@@ -28,14 +29,7 @@ const Journal = () => {
     () => prompts[Math.floor(Math.random() * prompts.length)],
     [],
   );
-  const [kbHeight, setKbHeight] = useState(0);
-
-  React.useEffect(() => {
-    if (Platform.OS !== 'android') return;
-    const show = Keyboard.addListener('keyboardDidShow', e => setKbHeight(e.endCoordinates.height));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKbHeight(0));
-    return () => { show.remove(); hide.remove(); };
-  }, []);
+  const keyboardInset = useKeyboardInset();
 
   const handleSubmit = async () => {
     if (text.trim().length === 0) {
@@ -122,7 +116,7 @@ const Journal = () => {
 
       <KeyboardAvoidingView
         className="flex-1"
-        style={{ paddingBottom: kbHeight }}
+        style={{ paddingBottom: keyboardInset }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View className="px-5 flex-1">

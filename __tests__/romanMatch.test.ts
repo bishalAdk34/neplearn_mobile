@@ -22,6 +22,7 @@ describe('isRomanMatch', () => {
     ['thik xa', 'Thik chha'],
     ['dhanyabaad', 'Dhanyabad'],
     ['tapai kasto hunuhunxa', 'Tapai kasto hunuhunchha?'],
+    ['tapailai kasto xa', 'Tapailai kasto chha?'],
     ['ama', 'Aama'],
     ['6', 'Chha'],
   ])('accepts %s for %s', (typed, expected) => {

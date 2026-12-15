@@ -5,8 +5,8 @@ export const courseSentences: CourseSentence[] = [
   // Unit 1: Namaste
   {
     id: 'u1-s1', english: 'Hello, how are you?',
-    tokens: ['नमस्ते', 'तपाईं', 'कस्तो', 'हुनुहुन्छ?'],
-    romanTokens: ['Namaste', 'tapai', 'kasto', 'hunuhunchha?'],
+    tokens: ['नमस्ते', 'तपाईंलाई', 'कस्तो', 'छ?'],
+    romanTokens: ['Namaste', 'tapailai', 'kasto', 'chha?'],
     distractors: ['होइन'], wordIds: [1, 9], reviewed: false,
   },
   {

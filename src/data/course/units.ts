@@ -18,7 +18,7 @@ export const units: Unit[] = [
         id: 'u1-l2', title: 'How are you?', kind: 'words',
         newWordIds: [9, 10, 15, 2], reviewWordIds: [1, 3],
         sentenceIds: ['u1-s1', 'u1-s2', 'u1-s4'],
-        tip: '"Tapai kasto hunuhunchha?" is the polite "How are you?". With friends, a quick "Ke chha?" is enough.',
+        tip: '"Tapailai kasto chha?" is the polite, everyday "How are you?". With friends, a quick "Ke chha?" is enough.',
         reviewed: false,
       },
       {

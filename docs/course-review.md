@@ -25,13 +25,13 @@ _Greet people, say yes/no, thank you and sorry._
 
 ### [ ] u1-l2: How are you? `words`
 
-> **Aama's tip:** "Tapai kasto hunuhunchha?" is the polite "How are you?". With friends, a quick "Ke chha?" is enough.
+> **Aama's tip:** "Tapailai kasto chha?" is the polite, everyday "How are you?". With friends, a quick "Ke chha?" is enough.
 
 **New words**
 
 | id | Nepali | Roman | English |
 |---|---|---|---|
-| 9 | तपाईं कस्तो हुनुहुन्छ? | Tapai kasto hunuhunchha? | How are you? |
+| 9 | तपाईंलाई कस्तो छ? | Tapailai kasto chha? | How are you? |
 | 10 | ठीक छ | Thik chha | Fine |
 | 15 | के छ र? | Ke chha ra? | How's it going? |
 | 2 | फेरि भेटौंला | Pheri bhetauula | Goodbye |
@@ -47,7 +47,7 @@ _Greet people, say yes/no, thank you and sorry._
 
 | ✓ | id | Nepali | Roman | English | Fill-blank options |
 |---|---|---|---|---|---|
-| [ ] | u1-s1 | नमस्ते तपाईं कस्तो हुनुहुन्छ? | Namaste tapai kasto hunuhunchha? | Hello, how are you? |  |
+| [ ] | u1-s1 | नमस्ते तपाईंलाई कस्तो छ? | Namaste tapailai kasto chha? | Hello, how are you? |  |
 | [ ] | u1-s2 | म ठीक छु, धन्यवाद | Ma thik chhu, dhanyabad | I am fine, thank you. | धन्यवाद, नमस्ते, होइन (answer: धन्यवाद) |
 | [ ] | u1-s4 | फेरि भेटौंला | Pheri bhetaunla | See you again! |  |
 
@@ -110,7 +110,7 @@ _Greet people, say yes/no, thank you and sorry._
 | 5 | हो | Ho | Yes |
 | 6 | होइन | Hoina | No |
 | 7 | माफ गर्नुहोस् | Maaf garnuhos | Sorry |
-| 9 | तपाईं कस्तो हुनुहुन्छ? | Tapai kasto hunuhunchha? | How are you? |
+| 9 | तपाईंलाई कस्तो छ? | Tapailai kasto chha? | How are you? |
 | 10 | ठीक छ | Thik chha | Fine |
 | 13 | स्वागत छ | Swagat chha | Welcome |
 | 14 | सुन्नुहोस् | Sunnuhos | Excuse me |
@@ -120,7 +120,7 @@ _Greet people, say yes/no, thank you and sorry._
 
 | ✓ | id | Nepali | Roman | English | Fill-blank options |
 |---|---|---|---|---|---|
-| [ ] | u1-s1 | नमस्ते तपाईं कस्तो हुनुहुन्छ? | Namaste tapai kasto hunuhunchha? | Hello, how are you? |  |
+| [ ] | u1-s1 | नमस्ते तपाईंलाई कस्तो छ? | Namaste tapailai kasto chha? | Hello, how are you? |  |
 | [ ] | u1-s2 | म ठीक छु, धन्यवाद | Ma thik chhu, dhanyabad | I am fine, thank you. | धन्यवाद, नमस्ते, होइन (answer: धन्यवाद) |
 | [ ] | u1-s3 | होइन, माफ गर्नुहोस् | Hoina, maaf garnuhos | No, sorry. | होइन,, हो,, नमस्ते, (answer: होइन,) |
 | [ ] | u1-s4 | फेरि भेटौंला | Pheri bhetaunla | See you again! |  |
@@ -1217,7 +1217,7 @@ _Say how you feel, and use everyday verbs: eat, drink, go, come._
 
 | id | Nepali | Roman | English |
 |---|---|---|---|
-| 9 | तपाईं कस्तो हुनुहुन्छ? | Tapai kasto hunuhunchha? | How are you? |
+| 9 | तपाईंलाई कस्तो छ? | Tapailai kasto chha? | How are you? |
 | 10 | ठीक छ | Thik chha | Fine |
 
 **Sentences**
