@@ -70,14 +70,14 @@ const Journal = () => {
         ? 'Saved offline — will sync when online. You earned 25 XP.'
         : 'Your journal entry has been saved! You earned 25 XP.'
     );
-    router.push('/');
+    router.dismissTo('/');
   };
 
   // ---- Post-save AI feedback view ----
   if (feedback) {
     return (
       <View className="flex-1" style={{ backgroundColor: colors.background }}>
-        <ScreenHeader title="Aama's Feedback" backIcon="close" centered onBack={() => router.push('/')} />
+        <ScreenHeader title="Aama's Feedback" backIcon="close" centered onBack={() => router.dismissTo('/')} />
         <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
           <View className="px-5">
             <View style={{ backgroundColor: colors.surface, borderRadius: 16 }} className="p-5 mb-4">
@@ -106,7 +106,7 @@ const Journal = () => {
             <TouchableOpacity
               style={{ backgroundColor: colors.primary }}
               className="py-4 rounded-xl items-center"
-              onPress={() => router.push('/')}
+              onPress={() => router.dismissTo('/')}
             >
               <Text className="text-white font-bold text-lg">DONE</Text>
             </TouchableOpacity>

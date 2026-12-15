@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { PersistStorage } from 'zustand/middleware';
+import { debouncedStorage } from '../utils/persistStorage';
 import { supabase } from '../services/supabase';
 import { networkManager } from '../services/network';
 import { enqueue } from '../services/offlineQueue';
@@ -36,24 +35,6 @@ type SrsState = {
   getDueWords: (userId: string) => WordSRS[];
   getStrength: (userId: string, wordId: number) => number;
   syncFromCloud: (userId: string) => Promise<boolean>;
-};
-
-const asyncStorage: PersistStorage<SrsState> = {
-  getItem: async (name) => {
-    const val = await AsyncStorage.getItem(name);
-    if (!val) return null;
-    try {
-      return JSON.parse(val);
-    } catch {
-      return null;
-    }
-  },
-  setItem: async (name, value) => {
-    await AsyncStorage.setItem(name, JSON.stringify(value));
-  },
-  removeItem: async (name) => {
-    await AsyncStorage.removeItem(name);
-  },
 };
 
 function dueAtFromBox(box: number, from: Date): string {
@@ -213,7 +194,7 @@ export const useSrsStore = create<SrsState>()(
     }),
     {
       name: 'nepali-srs',
-      storage: asyncStorage,
+      storage: debouncedStorage<SrsState>(),
     }
   )
 );

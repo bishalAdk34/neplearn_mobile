@@ -232,25 +232,13 @@ export default function RootLayout() {
             >
               <Stack.Protected guard={onboardingDone}>
               <Stack.Screen
-                name="index"
+                name="(tabs)"
                 options={{
                   headerShown: false,
                 }}
               />
 
-              <Stack.Screen
-                name="learn"
-                options={{
-                  headerShown: false,
-                }}
-              />
 
-              <Stack.Screen
-                name="ai-tutor"
-                options={{
-                  headerShown: false,
-                }}
-              />
 
               <Stack.Screen
                 name="lesson"
@@ -267,12 +255,6 @@ export default function RootLayout() {
                 }}
               />
 
-              <Stack.Screen
-                name="profile"
-                options={{
-                  headerShown: false,
-                }}
-              />
 
               <Stack.Screen
                 name="flashcards/[category]"

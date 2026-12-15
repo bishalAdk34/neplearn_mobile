@@ -4,7 +4,7 @@ import Svg, { Path, Polygon, Line, Rect } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, shadows } from '../theme';
-import { units } from '../data/course/units';
+import { units, allLessons } from '../data/course/units';
 import type { Lesson, Unit } from '../data/course/types';
 import { useCourseStore } from '../stores/course';
 import { hapticLight } from '../utils/haptics';
@@ -171,6 +171,8 @@ export default function CoursePath({ uid }: { uid: string }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [width, setWidth] = useState(0);
 
+  const courseDone = allLessons.every(l => completed[l.id]);
+
   // The current lesson is the first not-yet-completed one.
   let foundCurrent = false;
   const stateOf = (l: Lesson): NodeState => {
@@ -264,9 +266,27 @@ export default function CoursePath({ uid }: { uid: string }) {
             </View>
           );
         })}
-        <View className="items-center mb-10">
+        <View className="items-center mb-10 px-4">
           <Text style={{ fontSize: 40 }}>🏔️</Text>
-          <Text style={{ color: colors.textSecondary }} className="text-sm mt-2 text-center">More units are on the way.</Text>
+          {courseDone ? (
+            <>
+              <Text className="text-ink text-lg font-bold mt-2 text-center">You reached the summit!</Text>
+              <Text style={{ color: colors.textSecondary }} className="text-sm mt-1 mb-4 text-center">
+                You finished all {units.length} units. Keep your words fresh while new units are written.
+              </Text>
+              <TouchableOpacity
+                onPress={() => router.push('/review')}
+                style={{ backgroundColor: colors.primary, borderRadius: 12 }}
+                className="px-6 py-3"
+              >
+                <Text className="text-white font-bold">Review your words</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <Text style={{ color: colors.textSecondary }} className="text-sm mt-2 text-center">
+              Finish every unit to reach the summit.
+            </Text>
+          )}
         </View>
       </View>
     </View>

@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { PersistStorage } from 'zustand/middleware';
+import { debouncedStorage } from '../utils/persistStorage';
 import { addXp, type XpSource } from './db';
 import { recordActivity } from './streak';
 import { useVocabStore } from '../data/vocab';
@@ -17,19 +16,6 @@ type DailyXpState = {
   addToday: (userId: string, amount: number) => void;
   getTodayXp: (userId: string) => number;
   getHistory: (userId: string) => Record<string, number>;
-};
-
-const asyncStorage: PersistStorage<DailyXpState> = {
-  getItem: async (name) => {
-    const val = await AsyncStorage.getItem(name);
-    return val ? JSON.parse(val) : null;
-  },
-  setItem: async (name, value) => {
-    await AsyncStorage.setItem(name, JSON.stringify(value));
-  },
-  removeItem: async (name) => {
-    await AsyncStorage.removeItem(name);
-  },
 };
 
 export const useDailyXpStore = create<DailyXpState>()(
@@ -58,7 +44,7 @@ export const useDailyXpStore = create<DailyXpState>()(
     }),
     {
       name: 'nepali-daily-xp',
-      storage: asyncStorage,
+      storage: debouncedStorage<DailyXpState>(),
     }
   )
 );

@@ -8,7 +8,7 @@ import { useSrsStore } from '../src/stores/srs';
 import { awardXp } from '../src/services/xp';
 import { speak } from '../src/services/tts';
 import { networkManager } from '../src/services/network';
-import { isPronunciationMatch } from '../src/hooks/useSpeechRecognition';
+import { isRomanMatch } from '../src/utils/romanMatch';
 import { ScreenHeader, ProgressBar } from '../src/components/ui';
 import { colors, shadows } from '../src/theme';
 import { hapticLight, hapticSuccess, hapticError } from '../src/utils/haptics';
@@ -57,7 +57,7 @@ const ListenType = () => {
 
   const handleSubmit = () => {
     if (submitted || !typed.trim() || !word) return;
-    const isCorrect = isPronunciationMatch(typed.toLowerCase(), word.roman.toLowerCase());
+    const isCorrect = isRomanMatch(typed, word.roman);
     setSubmitted(true);
     setCorrect(isCorrect);
     useSrsStore.getState().recordResult(uid, word.id, isCorrect, 'listening');

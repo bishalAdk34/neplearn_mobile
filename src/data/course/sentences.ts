@@ -143,6 +143,183 @@ export const courseSentences: CourseSentence[] = [
     romanTokens: ['Yo', 'ko', 'ho?'],
     distractors: ['के'], wordIds: [335, 144], reviewed: false,
   },
+
+  // Unit 6: Time & days
+  {
+    id: 'u6-s1', english: 'What day is it today?',
+    tokens: ['आज', 'के', 'बार', 'हो?'],
+    romanTokens: ['Aaja', 'ke', 'baar', 'ho?'],
+    distractors: ['को'], wordIds: [88, 143],
+    blank: { index: 0, options: ['आज', 'भोलि', 'हिजो'] }, reviewed: false,
+  },
+  {
+    id: 'u6-s2', english: 'I will go tomorrow morning.',
+    tokens: ['म', 'भोलि', 'बिहान', 'जान्छु'],
+    romanTokens: ['Ma', 'bholi', 'bihaan', 'jaanchhu'],
+    distractors: ['हिजो'], wordIds: [328, 89, 91],
+    blank: { index: 2, options: ['बिहान', 'साँझ', 'राति'] }, reviewed: false,
+  },
+  {
+    id: 'u6-s3', english: 'Tomorrow is Saturday.',
+    tokens: ['भोलि', 'शनिबार', 'हो'],
+    romanTokens: ['Bholi', 'Shanibaar', 'ho'],
+    distractors: ['आज'], wordIds: [89, 87],
+    blank: { index: 1, options: ['शनिबार', 'आइतबार', 'सोमबार'] }, reviewed: false,
+  },
+  {
+    id: 'u6-s4', english: 'Today is Sunday.',
+    tokens: ['आज', 'आइतबार', 'हो'],
+    romanTokens: ['Aaja', 'Aaitabaar', 'ho'],
+    distractors: ['भोलि'], wordIds: [88, 81], reviewed: false,
+  },
+
+  // Unit 7: Getting around
+  {
+    id: 'u7-s1', english: 'Is it far from here?',
+    tokens: ['यहाँबाट', 'टाढा', 'छ?'],
+    romanTokens: ['Yahaabaata', 'taadhaa', 'chha?'],
+    distractors: ['त्यहाँ'], wordIds: [76, 283],
+    blank: { index: 1, options: ['टाढा', 'नजिक', 'माथि'] }, reviewed: false,
+  },
+  {
+    id: 'u7-s2', english: 'Go straight, then turn left.',
+    tokens: ['सिधा', 'जानुहोस्,', 'अनि', 'बायाँ', 'मोड्नुहोस्'],
+    romanTokens: ['Sidhaa', 'jaanuhos,', 'ani', 'baayaa', 'modnuhos'],
+    distractors: ['दायाँ'], wordIds: [75, 73, 125],
+    blank: { index: 3, options: ['बायाँ', 'दायाँ', 'माथि'] }, reviewed: false,
+  },
+  {
+    id: 'u7-s3', english: 'Where is the bus stop?',
+    tokens: ['बस', 'बिसौनी', 'कहाँ', 'छ?'],
+    romanTokens: ['Bus', 'bisauni', 'kahaa', 'chha?'],
+    distractors: ['को'], wordIds: [229, 145],
+    blank: { index: 2, options: ['कहाँ', 'के', 'को'] }, reviewed: false,
+  },
+  {
+    id: 'u7-s4', english: 'How much is the ticket?',
+    tokens: ['टिकट', 'कति', 'हो?'],
+    romanTokens: ['Tikat', 'kati', 'ho?'],
+    distractors: ['कहाँ'], wordIds: [221, 149], reviewed: false,
+  },
+  {
+    id: 'u7-s5', english: 'The market is near.',
+    tokens: ['बजार', 'नजिक', 'छ'],
+    romanTokens: ['Bajaar', 'najik', 'chha'],
+    distractors: ['टाढा'], wordIds: [115, 80],
+    blank: { index: 0, options: ['बजार', 'मन्दिर', 'होटल'] }, reviewed: false,
+  },
+
+  // Unit 8: Body & health
+  {
+    id: 'u8-s1', english: 'My stomach hurts.',
+    tokens: ['मेरो', 'पेट', 'दुख्छ'],
+    romanTokens: ['Mero', 'pet', 'dukhchha'],
+    distractors: ['तपाईंको'], wordIds: [332, 161],
+    blank: { index: 1, options: ['पेट', 'टाउको', 'हात'] }, reviewed: false,
+  },
+  {
+    id: 'u8-s2', english: 'I am sick.',
+    tokens: ['म', 'बिरामी', 'छु'],
+    romanTokens: ['Ma', 'biraami', 'chhu'],
+    distractors: ['छ'], wordIds: [328, 249],
+    blank: { index: 1, options: ['बिरामी', 'खुशी', 'डाक्टर'] }, reviewed: false,
+  },
+  {
+    id: 'u8-s3', english: 'I have a fever.',
+    tokens: ['मलाई', 'ज्वरो', 'आयो'],
+    romanTokens: ['Malaai', 'jwaro', 'aayo'],
+    distractors: ['म'], wordIds: [248], reviewed: false,
+  },
+  {
+    id: 'u8-s4', english: 'Where is the pharmacy?',
+    tokens: ['फार्मेसी', 'कहाँ', 'छ?'],
+    romanTokens: ['Phaarmesi', 'kahaa', 'chha?'],
+    distractors: ['के'], wordIds: [251, 145],
+    blank: { index: 0, options: ['फार्मेसी', 'अस्पताल', 'बजार'] }, reviewed: false,
+  },
+
+  // Unit 9: Weather & colors
+  {
+    id: 'u9-s1', english: 'This is red.',
+    tokens: ['यो', 'रातो', 'हो'],
+    romanTokens: ['Yo', 'raato', 'ho'],
+    distractors: ['को'], wordIds: [335, 36],
+    blank: { index: 1, options: ['रातो', 'निलो', 'कालो'] }, reviewed: false,
+  },
+  {
+    id: 'u9-s2', english: 'The weather is good today.',
+    tokens: ['आज', 'मौसम', 'राम्रो', 'छ'],
+    romanTokens: ['Aaja', 'mausam', 'raamro', 'chha'],
+    distractors: ['भोलि'], wordIds: [88, 203, 102],
+    blank: { index: 2, options: ['राम्रो', 'नराम्रो', 'सानो'] }, reviewed: false,
+  },
+  {
+    id: 'u9-s3', english: 'It is raining.',
+    tokens: ['पानी', 'परिरहेको', 'छ'],
+    romanTokens: ['Paani', 'pariraheko', 'chha'],
+    distractors: ['घाम'], wordIds: [58, 204], reviewed: false,
+  },
+  {
+    id: 'u9-s4', english: 'It is very cold today.',
+    tokens: ['आज', 'धेरै', 'जाडो', 'छ'],
+    romanTokens: ['Aaja', 'dherai', 'jaado', 'chha'],
+    distractors: ['तातो'], wordIds: [88, 211],
+    blank: { index: 2, options: ['जाडो', 'गर्मी', 'घाम'] }, reviewed: false,
+  },
+
+  // Unit 10: Feelings & doing
+  {
+    id: 'u10-s1', english: 'I am tired.',
+    tokens: ['म', 'थाकेको', 'छु'],
+    romanTokens: ['Ma', 'thaakeko', 'chhu'],
+    distractors: ['छ'], wordIds: [328, 260],
+    blank: { index: 1, options: ['थाकेको', 'खुशी', 'दुःखी'] }, reviewed: false,
+  },
+  {
+    id: 'u10-s2', english: 'I am hungry.',
+    tokens: ['मलाई', 'भोक', 'लाग्यो'],
+    romanTokens: ['Malaai', 'bhok', 'laagyo'],
+    distractors: ['म'], wordIds: [261], reviewed: false,
+  },
+  {
+    id: 'u10-s3', english: 'I am thirsty.',
+    tokens: ['मलाई', 'तिर्खा', 'लाग्यो'],
+    romanTokens: ['Malaai', 'tirkhaa', 'laagyo'],
+    distractors: ['छु'], wordIds: [262],
+    blank: { index: 1, options: ['तिर्खा', 'भोक', 'जाडो'] }, reviewed: false,
+  },
+  {
+    id: 'u10-s4', english: 'I drink water.',
+    tokens: ['म', 'पानी', 'पिउँछु'],
+    romanTokens: ['Ma', 'paani', 'piunchhu'],
+    distractors: ['खान्छु'], wordIds: [328, 58, 124],
+    blank: { index: 2, options: ['पिउँछु', 'खान्छु', 'जान्छु'] }, reviewed: false,
+  },
+  {
+    id: 'u10-s5', english: 'I am going home.',
+    tokens: ['म', 'घर', 'जाँदैछु'],
+    romanTokens: ['Ma', 'ghar', 'jaadaichhu'],
+    distractors: ['आउँछु'], wordIds: [328, 113, 125], reviewed: false,
+  },
+  {
+    id: 'u10-s6', english: "I didn't understand.",
+    tokens: ['मैले', 'बुझिनँ'],
+    romanTokens: ['Maile', 'bujhina'],
+    distractors: ['म'], wordIds: [327], reviewed: false,
+  },
+  {
+    id: 'u10-s7', english: 'Please speak slowly.',
+    tokens: ['बिस्तारै', 'बोल्नुहोस्'],
+    romanTokens: ['Bistaarai', 'bolnuhos'],
+    distractors: ['छिटो'], wordIds: [110, 128],
+    blank: { index: 0, options: ['बिस्तारै', 'छिटो', 'धेरै'] }, reviewed: false,
+  },
+  {
+    id: 'u10-s8', english: 'Please wait a moment.',
+    tokens: ['एकछिन', 'पर्खनुहोस्'],
+    romanTokens: ['Ekchhin', 'parkhanuhos'],
+    distractors: ['बोल्नुहोस्'], wordIds: [326], reviewed: false,
+  },
 ];
 
 const byId = new Map(courseSentences.map(s => [s.id, s]));

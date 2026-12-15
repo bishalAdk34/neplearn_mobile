@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { PersistStorage } from 'zustand/middleware';
+import { debouncedStorage } from '../utils/persistStorage';
 
 export interface UserStats {
   /** Answers given in review sessions. */
@@ -36,24 +35,6 @@ type StatsState = {
   markGrammarRead: (userId: string, tipId: number) => boolean;
   markCultureRead: (userId: string, cardId: number) => boolean;
   recordGoalDay: (userId: string, date: string) => void;
-};
-
-const asyncStorage: PersistStorage<StatsState> = {
-  getItem: async (name) => {
-    const val = await AsyncStorage.getItem(name);
-    if (!val) return null;
-    try {
-      return JSON.parse(val);
-    } catch {
-      return null;
-    }
-  },
-  setItem: async (name, value) => {
-    await AsyncStorage.setItem(name, JSON.stringify(value));
-  },
-  removeItem: async (name) => {
-    await AsyncStorage.removeItem(name);
-  },
 };
 
 export const useStatsStore = create<StatsState>()(
@@ -103,7 +84,7 @@ export const useStatsStore = create<StatsState>()(
     },
     {
       name: 'nepali-stats',
-      storage: asyncStorage,
+      storage: debouncedStorage<StatsState>(),
     }
   )
 );

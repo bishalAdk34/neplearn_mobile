@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, shadows } from '../../theme';
 import { speak } from '../../services/tts';
 import { hapticLight } from '../../utils/haptics';
-import { isPronunciationMatch } from '../../hooks/useSpeechRecognition';
+import { isRomanMatch } from '../../utils/romanMatch';
 import type { ListenTypeExercise } from '../../data/course/types';
 import { ExerciseProps, Instruction } from './common';
 
@@ -30,7 +30,7 @@ export default function ListenType({ exercise, checked, onReady }: ExerciseProps
       onReady(null);
       return;
     }
-    const ok = isPronunciationMatch(text.trim().toLowerCase(), word.roman.toLowerCase());
+    const ok = isRomanMatch(text, word.roman);
     setCorrect(ok);
     onReady(ok);
   };

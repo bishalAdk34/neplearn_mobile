@@ -16,7 +16,7 @@ export default function PathLessonScreen() {
   const lesson = getLesson(id);
   const unlocked = useCourseStore(s => s.isUnlocked(uid, id));
 
-  const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const leave = () => (router.canGoBack() ? router.back() : router.dismissTo('/'));
 
   if (!lesson || !unlocked) {
     return (
@@ -32,5 +32,5 @@ export default function PathLessonScreen() {
     );
   }
 
-  return <LessonPlayer key={lesson.id} lesson={lesson} uid={uid} onExit={leave} onDone={() => router.replace('/')} />;
+  return <LessonPlayer key={lesson.id} lesson={lesson} uid={uid} onExit={leave} onDone={() => router.dismissTo('/')} />;
 }

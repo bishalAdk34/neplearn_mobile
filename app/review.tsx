@@ -35,7 +35,7 @@ const Review = () => {
           title="All caught up"
           message="No words are due for review right now. Learn new words or come back later."
           actionLabel="Learn Words"
-          onAction={() => router.replace('/learn')}
+          onAction={() => router.dismissTo('/learn')}
         />
       </View>
     );

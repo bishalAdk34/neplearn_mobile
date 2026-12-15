@@ -160,7 +160,7 @@ const EchoPractice = () => {
   };
 
   const handleCompleteDone = () => {
-    router.push('/');
+    router.dismissTo('/');
   };
 
   if (isComplete) {

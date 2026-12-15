@@ -76,14 +76,16 @@ const PracticeMistakes = () => {
     } else {
       hapticError();
     }
-    setTimeout(() => {
-      setSelected(null);
-      if (currentQ < aiQuestions.length - 1) {
-        setCurrentQ(c => c + 1);
-      } else {
-        setDone(true);
-      }
-    }, correct ? 600 : 1400);
+  };
+
+  // Advance only on Continue so the learner can read the feedback.
+  const nextAiQuestion = () => {
+    setSelected(null);
+    if (currentQ < aiQuestions.length - 1) {
+      setCurrentQ(c => c + 1);
+    } else {
+      setDone(true);
+    }
   };
 
   if (mistakeWords.length === 0) {
@@ -95,7 +97,7 @@ const PracticeMistakes = () => {
           title="No mistakes to review"
           message="Great work! Words you miss in quizzes and lessons will show up here."
           actionLabel="Take a Quiz"
-          onAction={() => router.replace('/learn')}
+          onAction={() => router.dismissTo('/learn')}
         />
       </View>
     );
@@ -129,7 +131,7 @@ const PracticeMistakes = () => {
           <TouchableOpacity
             style={{ backgroundColor: colors.primary, borderRadius: 12 }}
             className="px-8 py-4 w-full items-center"
-            onPress={() => router.replace('/learn')}
+            onPress={() => router.dismissTo('/learn')}
           >
             <Text className="text-white font-bold text-lg">Back to Learn</Text>
           </TouchableOpacity>
@@ -183,6 +185,42 @@ const PracticeMistakes = () => {
             })}
           </View>
         </ScrollView>
+        {selected !== null && (
+          <View
+            className="px-5 pt-4 pb-8"
+            style={{
+              backgroundColor: selected === q.answerIndex ? '#D1FAE5' : '#FEE2E2',
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              elevation: 12,
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: -4 },
+              shadowOpacity: 0.1,
+              shadowRadius: 12,
+            }}
+          >
+            <Text
+              className="text-lg font-bold mb-1"
+              style={{ color: selected === q.answerIndex ? colors.success : colors.danger }}
+            >
+              {selected === q.answerIndex ? 'Correct! 🎉' : 'Not quite'}
+            </Text>
+            {selected !== q.answerIndex && (
+              <Text className="text-ink text-base">
+                Correct answer: <Text className="font-bold">{q.options[q.answerIndex]}</Text>
+              </Text>
+            )}
+            <TouchableOpacity
+              style={{ backgroundColor: selected === q.answerIndex ? colors.success : colors.primary, borderRadius: 12 }}
+              className="mt-3 py-4 items-center"
+              onPress={nextAiQuestion}
+            >
+              <Text className="text-white font-bold">
+                {currentQ < aiQuestions.length - 1 ? 'CONTINUE' : 'FINISH'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     );
   }

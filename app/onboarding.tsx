@@ -171,7 +171,10 @@ function ProgressDots({ step }: { step: number }) {
 export default function Onboarding() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { setLearningGoal, setLearningLevel, setUserName, completeOnboarding } = useVocabStore();
+  const setLearningGoal = useVocabStore(s => s.setLearningGoal);
+  const setLearningLevel = useVocabStore(s => s.setLearningLevel);
+  const setUserName = useVocabStore(s => s.setUserName);
+  const completeOnboarding = useVocabStore(s => s.completeOnboarding);
   const setDailyGoalXp = useSettingsStore(s => s.setDailyGoalXp);
 
   const [step, setStep] = useState(0);

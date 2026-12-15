@@ -1,10 +1,11 @@
-import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
-import { Link } from 'expo-router';
+import { memo, useMemo } from 'react';
+import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
 import { colors } from '../theme';
 
-type TabName = 'home' | 'learn' | 'ai-tutor' | 'profile';
+export type TabName = 'home' | 'learn' | 'ai-tutor' | 'profile';
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const TABS: { name: TabName; label: string; icon: IoniconName; activeIcon: IoniconName; href: string }[] = [
@@ -57,11 +58,22 @@ function buildBarPath(width: number): string {
 interface BottomNavProps {
   activeTab?: TabName;
   onCenterPress?: () => void;
+  /**
+   * Inside the tab navigator: switch tabs. Defaults to dismissTo, which pops
+   * back to the existing tabs screen instead of stacking a new copy on top.
+   */
+  onTabPress?: (tab: TabName) => void;
 }
 
-export default function BottomNav({ activeTab, onCenterPress }: BottomNavProps) {
-  const { width: screenWidth } = Dimensions.get('window');
-  const barPath = buildBarPath(screenWidth);
+function BottomNav({ activeTab, onCenterPress, onTabPress }: BottomNavProps) {
+  const { width: screenWidth } = useWindowDimensions();
+  const barPath = useMemo(() => buildBarPath(screenWidth), [screenWidth]);
+
+  const press = (tab: (typeof TABS)[number]) => {
+    if (tab.name === activeTab) return;
+    if (onTabPress) onTabPress(tab.name);
+    else router.dismissTo(tab.href as any);
+  };
 
   const leftTabs = TABS.slice(0, 2);
   const rightTabs = TABS.slice(2);
@@ -153,14 +165,12 @@ export default function BottomNav({ activeTab, onCenterPress }: BottomNavProps) 
           {leftTabs.map((tab) => {
             const isActive = tab.name === activeTab;
             return (
-              <Link key={tab.name} href={tab.href} asChild>
-                <TouchableOpacity style={{ alignItems: 'center', minWidth: 60 }}>
+              <TouchableOpacity key={tab.name} onPress={() => press(tab)} style={{ alignItems: 'center', minWidth: 60 }}>
                   <Ionicons name={isActive ? tab.activeIcon : tab.icon} size={24} color={isActive ? colors.primary : colors.textTertiary} />
                   <Text style={{ color: isActive ? colors.primary : colors.textTertiary, fontSize: 11, marginTop: 2, fontWeight: isActive ? '600' : '400' }}>
                     {tab.label}
                   </Text>
-                </TouchableOpacity>
-              </Link>
+              </TouchableOpacity>
             );
           })}
         </View>
@@ -171,14 +181,12 @@ export default function BottomNav({ activeTab, onCenterPress }: BottomNavProps) 
           {rightTabs.map((tab) => {
             const isActive = tab.name === activeTab;
             return (
-              <Link key={tab.name} href={tab.href} asChild>
-                <TouchableOpacity style={{ alignItems: 'center', minWidth: 60 }}>
+              <TouchableOpacity key={tab.name} onPress={() => press(tab)} style={{ alignItems: 'center', minWidth: 60 }}>
                   <Ionicons name={isActive ? tab.activeIcon : tab.icon} size={24} color={isActive ? colors.primary : colors.textTertiary} />
                   <Text style={{ color: isActive ? colors.primary : colors.textTertiary, fontSize: 11, marginTop: 2, fontWeight: isActive ? '600' : '400' }}>
                     {tab.label}
                   </Text>
-                </TouchableOpacity>
-              </Link>
+              </TouchableOpacity>
             );
           })}
         </View>
@@ -186,3 +194,5 @@ export default function BottomNav({ activeTab, onCenterPress }: BottomNavProps) 
     </View>
   );
 }
+
+export default memo(BottomNav);

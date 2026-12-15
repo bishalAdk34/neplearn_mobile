@@ -89,7 +89,7 @@ export default function SignIn() {
           }
         }
 
-        router.replace('/');
+        router.dismissTo('/');
       } else {
         setError('Sign-in was cancelled. Tap the button to try again.');
       }
@@ -115,7 +115,7 @@ export default function SignIn() {
 
   const goHome = () => {
     useVocabStore.getState().completeOnboarding();
-    router.replace('/');
+    router.dismissTo('/');
   };
 
   return (

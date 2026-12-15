@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { PersistStorage } from 'zustand/middleware';
+import { debouncedStorage } from '../utils/persistStorage';
 
 export type MistakeSource =
   | 'quiz'
@@ -27,24 +26,6 @@ type MistakesState = {
   resolveMistake: (userId: string, wordId: number) => void;
   getActiveMistakes: (userId: string) => Mistake[];
   getResolvedCount: (userId: string) => number;
-};
-
-const asyncStorage: PersistStorage<MistakesState> = {
-  getItem: async (name) => {
-    const val = await AsyncStorage.getItem(name);
-    if (!val) return null;
-    try {
-      return JSON.parse(val);
-    } catch {
-      return null;
-    }
-  },
-  setItem: async (name, value) => {
-    await AsyncStorage.setItem(name, JSON.stringify(value));
-  },
-  removeItem: async (name) => {
-    await AsyncStorage.removeItem(name);
-  },
 };
 
 export const useMistakesStore = create<MistakesState>()(
@@ -100,7 +81,7 @@ export const useMistakesStore = create<MistakesState>()(
     }),
     {
       name: 'nepali-mistakes',
-      storage: asyncStorage,
+      storage: debouncedStorage<MistakesState>(),
     }
   )
 );

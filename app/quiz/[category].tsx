@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Animated } from 'react-native';
+import { View, Text, TouchableOpacity, Animated, ScrollView } from 'react-native';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,7 +25,10 @@ const Quiz = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const user = useAuthStore(s => s.user);
-  const { learnWord, isLearned, learningGoal, learningLevel } = useVocabStore();
+  const learnWord = useVocabStore(s => s.learnWord);
+  const isLearned = useVocabStore(s => s.isLearned);
+  const learningGoal = useVocabStore(s => s.learningGoal);
+  const learningLevel = useVocabStore(s => s.learningLevel);
   const uid = user?.id || GUEST_ID;
 
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -38,7 +41,7 @@ const Quiz = () => {
   useEffect(() => {
     const words = getWordsByCategory(category);
     if (words.length === 0) {
-      router.replace('/');
+      router.dismissTo('/');
       return;
     }
     setQuestions(reverse ? buildEnglishOptionQuestions(words, 10) : buildQuestions(words, 10));
@@ -85,13 +88,15 @@ const Quiz = () => {
       ]).start();
     }
 
-    setTimeout(() => {
-      if (currentQ < questions.length - 1) {
-        setCurrentQ(currentQ + 1);
-      } else {
-        router.replace('/progress');
-      }
-    }, correct ? 600 : 1200);
+  };
+
+  // Wait for the learner to tap Continue so they can read the green/red feedback.
+  const goNext = () => {
+    if (currentQ < questions.length - 1) {
+      setCurrentQ(currentQ + 1);
+    } else {
+      router.replace('/progress');
+    }
   };
 
   const speakWord = () => {
@@ -126,11 +131,13 @@ const Quiz = () => {
         <ProgressBar progress={progress / 100} height={6} color="#FFFFFF" trackColor="rgba(255,255,255,0.3)" />
       </LinearGradient>
 
+      {/* Scrolls so the card never runs under the Continue panel on short screens. */}
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
       <Animated.View
         style={{ transform: [{ translateX: shakeAnim }, { scale: scaleAnim }] }}
-        className="flex-1 px-6 -mt-4"
+        className="px-6"
       >
-        <View style={{ backgroundColor: '#fff', borderRadius: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 5 }} className="p-8 mt-6 items-center">
+        <View style={{ backgroundColor: '#fff', borderRadius: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 5 }} className="p-6 mt-4 items-center">
           <Text className="text-sm uppercase tracking-widest text-[#94A3B8] font-semibold mb-2">
             What does this mean?
           </Text>
@@ -205,6 +212,48 @@ const Quiz = () => {
           </View>
         )}
       </Animated.View>
+      </ScrollView>
+
+      {selected && (
+        <View
+          style={{
+            paddingBottom: insets.bottom + 16,
+            backgroundColor: selected === answer ? '#ECFDF5' : '#FEF2F2',
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: -4 },
+            shadowOpacity: 0.1,
+            shadowRadius: 12,
+            elevation: 12,
+          }}
+          className="px-6 pt-4"
+        >
+          <Text className={`text-lg font-bold mb-1 ${selected === answer ? 'text-emerald-700' : 'text-red-600'}`}>
+            {selected === answer ? 'Correct! 🎉' : 'Not quite'}
+          </Text>
+          {selected !== answer && (
+            <Text className="text-base text-[#0F172A] mb-1">
+              Correct answer: <Text className="font-bold">{answer}</Text>
+            </Text>
+          )}
+          <TouchableOpacity
+            onPress={goNext}
+            activeOpacity={0.85}
+            style={{
+              marginTop: 12,
+              paddingVertical: 16,
+              borderRadius: 16,
+              alignItems: 'center',
+              backgroundColor: selected === answer ? colors.success : colors.danger,
+            }}
+          >
+            <Text className="text-white font-bold text-base">
+              {currentQ < questions.length - 1 ? 'CONTINUE' : 'FINISH'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };

@@ -25,7 +25,10 @@ const Lesson = () => {
   const category = params.category as string | undefined;
   const recommended = params.recommended === '1';
   const user = useAuthStore(s => s.user);
-  const { learnWord, isLearned, learningGoal, learningLevel } = useVocabStore();
+  const learnWord = useVocabStore(s => s.learnWord);
+  const isLearned = useVocabStore(s => s.isLearned);
+  const learningGoal = useVocabStore(s => s.learningGoal);
+  const learningLevel = useVocabStore(s => s.learningLevel);
   const uid = user?.id || GUEST_ID;
   const direction = useSettingsStore(s => s.learningDirection);
 
@@ -108,7 +111,7 @@ const Lesson = () => {
         <TouchableOpacity
           style={{ backgroundColor: colors.primary, borderRadius: 12 }}
           className="px-8 py-4 w-full items-center"
-          onPress={() => router.push('/')}
+          onPress={() => router.dismissTo('/')}
         >
           <Text className="text-white font-bold text-lg">Continue</Text>
         </TouchableOpacity>

@@ -62,7 +62,7 @@ const Settings = () => {
   const router = useRouter();
   const user = useAuthStore(s => s.user);
   const uid = user?.id || GUEST_ID;
-  const { getLearned } = useVocabStore();
+  const getLearned = useVocabStore(s => s.getLearned);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [reminderHour, setReminderHour] = useState(17);
   const [reminderMinute, setReminderMinute] = useState(35);
@@ -367,7 +367,7 @@ const Settings = () => {
                   style: 'destructive',
                   onPress: async () => {
                     await useAuthStore.getState().clearUser();
-                    router.replace('/');
+                    router.dismissTo('/');
                   },
                 },
               ]);

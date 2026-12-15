@@ -14,7 +14,9 @@ import { hapticLight, hapticSuccess } from '../src/utils/haptics';
 const PhotoVocab = () => {
   const user = useAuthStore(s => s.user);
   const uid = user?.id || GUEST_ID;
-  const { learnWord, isLearned } = useVocabStore();
+  const learnedIds = useVocabStore(s => s.learnedByUser[uid]);
+  const learnedSet = new Set(learnedIds ?? []);
+  const learnWord = useVocabStore(s => s.learnWord);
   const { isOffline: networkOffline } = useNetworkState();
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -138,7 +140,7 @@ const PhotoVocab = () => {
 
           {objects && objects.map((obj, i) => {
             const known = matchVocab(obj.english);
-            const learned = known ? isLearned(uid, known.id) : false;
+            const learned = known ? learnedSet.has(known.id) : false;
             return (
               <View
                 key={i}

@@ -23,7 +23,10 @@ const Flashcards = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const user = useAuthStore(s => s.user);
-  const { toggleLearned, isLearned, learningGoal, learningLevel } = useVocabStore();
+  const toggleLearned = useVocabStore(s => s.toggleLearned);
+  const isLearned = useVocabStore(s => s.isLearned);
+  const learningGoal = useVocabStore(s => s.learningGoal);
+  const learningLevel = useVocabStore(s => s.learningLevel);
   const uid = user?.id || GUEST_ID;
 
   const words = useMemo(() => shuffle(getWordsByCategory(category)), [category]);

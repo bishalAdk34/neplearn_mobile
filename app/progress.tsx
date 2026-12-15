@@ -18,12 +18,13 @@ const Progress = () => {
   const [quickActionsVisible, setQuickActionsVisible] = useState(false);
   const user = useAuthStore(s => s.user);
   const clearUser = useAuthStore(s => s.clearUser);
-  const { isLearned } = useVocabStore();
   const uid = user?.id || GUEST_ID;
+  const learnedIds = useVocabStore(s => s.learnedByUser[uid]);
+  const learnedSet = new Set(learnedIds ?? []);
 
   const stats = categories.map(cat => {
     const words = vocab.filter(w => w.category === cat);
-    const learned = words.filter(w => isLearned(uid, w.id)).length;
+    const learned = words.filter(w => learnedSet.has(w.id)).length;
     return { cat, learned, total: words.length, percent: Math.round((learned / words.length) * 100) };
   });
 

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { persist } from 'zustand/middleware';
+import { debouncedStorage } from '../utils/persistStorage';
 import { allLessons, units, getLessonIndex } from '../data/course/units';
 import type { Lesson } from '../data/course/types';
 
@@ -64,7 +64,7 @@ export const useCourseStore = create<CourseState>()(
     }),
     {
       name: 'nepali-course',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: debouncedStorage<CourseState>(),
       partialize: (s) => ({ completedByUser: s.completedByUser }) as CourseState,
     },
   ),

@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { PersistStorage } from 'zustand/middleware';
+import { debouncedStorage } from '../utils/persistStorage';
 import { syncLearnWord, syncUnlearnWord, fetchLearnedWords } from '../services/db';
 import { getQueue } from '../services/offlineQueue';
 import { useSrsStore } from '../stores/srs';
@@ -10,24 +9,6 @@ import { vocab } from './vocabList';
 
 export type { Word, Category } from './vocabList';
 export { vocab, categories, CATEGORY_META } from './vocabList';
-
-const asyncStorage: PersistStorage<VocabState> = {
-  getItem: async (name) => {
-    const val = await AsyncStorage.getItem(name);
-    if (!val) return null;
-    try {
-      return JSON.parse(val);
-    } catch {
-      return null;
-    }
-  },
-  setItem: async (name, value) => {
-    await AsyncStorage.setItem(name, JSON.stringify(value));
-  },
-  removeItem: async (name) => {
-    await AsyncStorage.removeItem(name);
-  },
-};
 
 export type LearningGoal = 'travel' | 'culture' | 'business' | 'family';
 export type LearningLevel = 'beginner' | 'intermediate' | 'advanced';
@@ -159,7 +140,7 @@ export const useVocabStore = create<VocabState>()(
     }),
     {
       name: 'nepali-vocab',
-      storage: asyncStorage,
+      storage: debouncedStorage<VocabState>(),
     }
   )
 );
