@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../src/stores/auth';
@@ -12,6 +12,7 @@ import { TypingDots, MessageBubble } from '../src/components/ChatView';
 import { ScreenHeader } from '../src/components/ui';
 import { colors, shadows } from '../src/theme';
 import { hapticLight } from '../src/utils/haptics';
+import { useKeyboardInset } from '../src/hooks/useKeyboardInset';
 
 // XP after this many user messages in a session (once per session).
 const XP_EXCHANGES = 3;
@@ -28,20 +29,13 @@ const Roleplay = () => {
   const [isLoading, setIsLoading] = useState(false);
   const userTurnsRef = useRef(0);
   const xpAwardedRef = useRef(false);
-  const [kbHeight, setKbHeight] = useState(0);
+  const keyboardInset = useKeyboardInset();
 
   useEffect(() => {
     if (messages.length > 0) {
       setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
     }
   }, [messages.length]);
-
-  useEffect(() => {
-    if (Platform.OS !== 'android') return;
-    const show = Keyboard.addListener('keyboardDidShow', e => setKbHeight(e.endCoordinates.height));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKbHeight(0));
-    return () => { show.remove(); hide.remove(); };
-  }, []);
 
   const startScenario = (s: Scenario) => {
     hapticLight();
@@ -134,7 +128,7 @@ const Roleplay = () => {
 
       <KeyboardAvoidingView
         className="flex-1"
-        style={{ paddingBottom: kbHeight }}
+        style={{ paddingBottom: keyboardInset }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
       >
