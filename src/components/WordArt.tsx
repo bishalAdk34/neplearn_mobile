@@ -69,7 +69,7 @@ export default function WordArt({ word, size = 112, marginBottom = 16 }: Props) 
   if (kind === 'swatch') {
     const fill = COLOR_SWATCHES[word.english.toLowerCase()];
     return (
-      <View style={[frame, { backgroundColor: '#FFFFFF' }]} accessibilityRole="image" accessibilityLabel={`${word.english} colour`}>
+      <View style={[frame, { backgroundColor: '#FFFFFF' }]} accessibilityRole="image" accessibilityLabel={`${word.english} color`}>
         <View style={{ width: size * 0.62, height: size * 0.62, borderRadius: size * 0.31, backgroundColor: fill, borderWidth: fill === '#FFFFFF' ? 2 : 0, borderColor: colors.border }} />
       </View>
     );

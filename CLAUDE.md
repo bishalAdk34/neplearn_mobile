@@ -35,7 +35,7 @@ No lint script exists. Tests live in `__tests__/`; `jest.setup.js` mocks AsyncSt
 - `supabase.ts` — Supabase client.
 - `db.ts` — cloud CRUD: learned words, journal entries, XP, streaks; queues writes when offline.
 - `ai.ts` — Gemini integration, "Aama" tutor persona, offline-aware.
-- `tts.ts` — for `ne-NP`, plays the bundled neural-voice clip from `src/data/audioManifest.ts` (looked up by `audioKey(text)`); otherwise `expo-speech`, then the Google TTS URL via `expo-av`.
+- `tts.ts` — for `ne-NP`, plays the bundled pre-generated clip from `src/data/audioManifest.ts` (looked up by `audioKey(text)`); otherwise `expo-speech`, then the Google TTS URL via `expo-av`.
 - `network.ts` — `expo-network` wrapper with listener pattern.
 - `offlineQueue.ts` + `syncManager.ts` — offline-first write path (below).
 
@@ -58,7 +58,7 @@ NativeWind (Tailwind for RN) via `className`. Custom colors in `tailwind.config.
 - `src/components/SplashScreen.tsx` uses the theme colors above plus the kite's crimson #DC143C.
 
 ### Word audio & pictures (generated, bundled)
-- Audio: `npm run audio` voices every string from `src/data/audioTexts.ts` with Microsoft's neural Nepali voice (`ne-NP-SagarNeural`) via the free, keyless Edge read-aloud service (`msedge-tts` dev dependency) into `assets/audio/ne/` and regenerates `src/data/audioManifest.ts`. `npm run audio -- --check` fails if any string lacks a clip. Run it after adding Nepali text to data files. A clip with the same name in `assets/audio/ne-human/` overrides the AI clip.
+- Audio: `npm run audio` voices every string from `src/data/audioTexts.ts` with Piper TTS, offline (`ne_NP-google-medium` model, speaker 17, a woman's voice; helper `scripts/piper-synth.py`, venv + model in gitignored `.piper/`, setup steps at the top of `scripts/generate-audio.ts`, needs ffmpeg) into `assets/audio/ne/` and regenerates `src/data/audioManifest.ts`. `--voice ne-NP-…Neural` still uses Microsoft's Edge read-aloud voices via `msedge-tts`; changing voice needs `--force`. `npm run audio -- --check` fails if any string lacks a clip. Run it after adding Nepali text to data files. A clip with the same name in `assets/audio/ne-human/` overrides the AI clip.
 - Pictures: `npm run images:fetch` (Pixabay candidates from `scripts/word-images/queries.json` → `output/word-images/review.html`), pick and export to `scripts/word-images/picks.json`, then `npm run images:build` → `assets/words/<id>.webp` + `src/data/wordImages.ts`.
 - Never edit the generated manifests by hand. API keys for these scripts live in `.env` and must not be added to `app.config.js`.
 

@@ -243,7 +243,7 @@ export default function CoursePath({ uid }: { uid: string }) {
                             {state === 'locked'
                               ? 'Fly the kites before this one to unlock it.'
                               : state === 'done'
-                                ? `Best: ${Math.round((completed[lesson.id]?.bestAccuracy ?? 0) * 100)}% · practise again for more XP`
+                                ? `Best: ${Math.round((completed[lesson.id]?.bestAccuracy ?? 0) * 100)}% · practice again for more XP`
                                 : `Lesson ${li + 1} of ${unit.lessons.length}`}
                           </Text>
                           {state !== 'locked' && (
@@ -253,7 +253,7 @@ export default function CoursePath({ uid }: { uid: string }) {
                               className="py-3 items-center"
                             >
                               <Text className="text-white font-bold">
-                                {state === 'done' ? 'PRACTISE AGAIN' : 'सुरु गरौं · START'}
+                                {state === 'done' ? 'PRACTICE AGAIN' : 'सुरु गरौं · START'}
                               </Text>
                             </TouchableOpacity>
                           )}
