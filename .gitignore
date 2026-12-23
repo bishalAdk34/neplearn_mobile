@@ -47,3 +47,6 @@ src/env.ts
 
 # Word-picture candidates (scripts/word-images/fetch.js)
 output/word-images/
+
+# Piper TTS venv + voice model (scripts/generate-audio.ts)
+.piper/

@@ -54,7 +54,7 @@ async function speakViaUrl(text: string, lang: string): Promise<void> {
 /** The bundled clip currently playing, so a new tap stops it instead of overlapping. */
 let currentClip: Audio.Sound | null = null;
 
-/** Bundled neural-voice clip for this text, if scripts/generate-audio.ts made one. */
+/** Bundled pre-generated clip for this text, if scripts/generate-audio.ts made one. */
 export function getBundledClip(text: string): number | undefined {
   return neAudio[audioKey(text)];
 }
