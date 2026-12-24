@@ -8,6 +8,7 @@ import { QuickActionsModal } from '../src/components/QuickActionsModal';
 import { categories, vocab, GUEST_ID, CATEGORY_META } from '../src/data/vocab';
 import { useVocabStore } from '../src/data/vocab';
 import { useAuthStore } from '../src/stores/auth';
+import { confirmSignOut } from '../src/stores/signOutPrompt';
 import { colors } from '../src/theme';
 import { ProgressBar } from '../src/components/ui';
 import { useState } from 'react';
@@ -17,7 +18,6 @@ const Progress = () => {
   const insets = useSafeAreaInsets();
   const [quickActionsVisible, setQuickActionsVisible] = useState(false);
   const user = useAuthStore(s => s.user);
-  const clearUser = useAuthStore(s => s.clearUser);
   const uid = user?.id || GUEST_ID;
   const learnedIds = useVocabStore(s => s.learnedByUser[uid]);
   const learnedSet = new Set(learnedIds ?? []);
@@ -45,7 +45,7 @@ const Progress = () => {
             {user ? `${user.name}'s Progress` : 'Progress'}
           </Text>
           {user ? (
-            <TouchableOpacity onPress={clearUser} style={{ backgroundColor: 'rgba(255,255,255,0.2)' }} className="px-3 py-1.5 rounded-xl">
+            <TouchableOpacity onPress={confirmSignOut} style={{ backgroundColor: 'rgba(255,255,255,0.2)' }} className="px-3 py-1.5 rounded-xl">
               <Text className="text-white text-sm font-semibold">Sign Out</Text>
             </TouchableOpacity>
           ) : (

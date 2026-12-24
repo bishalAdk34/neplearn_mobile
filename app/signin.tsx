@@ -9,8 +9,9 @@ import {
   statusCodes,
   isSuccessResponse,
 } from '@react-native-google-signin/google-signin';
-import { GOOGLE_CLIENT_ID, SUPABASE_URL } from '../src/config';
+import { SUPABASE_URL } from '../src/config';
 import { supabase } from '../src/services/supabase';
+import { configureGoogleSignIn } from '../src/services/googleAuth';
 import { upsertProfile, syncLearnWord } from '../src/services/db';
 import { useAuthStore } from '../src/stores/auth';
 import { useVocabStore, GUEST_ID } from '../src/data/vocab';
@@ -21,14 +22,7 @@ export default function SignIn() {
   const [error, setError] = useState<string | null>(null);
 
   React.useEffect(() => {
-    try {
-      GoogleSignin.configure({
-        webClientId: GOOGLE_CLIENT_ID,
-        scopes: ['openid', 'profile', 'email'],
-      });
-    } catch (e) {
-      console.warn('GoogleSignin configure failed.', e);
-    }
+    configureGoogleSignIn();
   }, []);
 
   const handleSignIn = async () => {
@@ -150,14 +144,19 @@ export default function SignIn() {
           onPress={handleSignIn}
           disabled={isLoading}
           className="flex-row bg-white border border-[#E2E8F0] py-4 px-8 rounded-2xl items-center justify-center w-full"
-          style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 3, elevation: 2, opacity: isLoading ? 0.6 : 1 }}
+          // No elevation/opacity here: Android draws the shadow through a
+          // semi-transparent button, which shows up as an inner outline.
+          style={{ minHeight: 62 }}
         >
-        {isLoading ? (
-          <ActivityIndicator size="small" color="#4285F4" style={{ marginRight: 10 }} />
-        ) : (
-          <GoogleLogo size={22} />
-        )}
-        <Text className="text-lg font-semibold text-[#0F172A] ml-2">
+          <View style={{ width: 24, height: 24, marginRight: 12, alignItems: 'center', justifyContent: 'center' }}>
+            {isLoading ? <ActivityIndicator size="small" color="#4285F4" /> : <GoogleLogo size={22} />}
+          </View>
+          {/* Keyed so Android measures the new label instead of reusing the old width. */}
+          <Text
+            key={isLoading ? 'loading' : 'idle'}
+            className="text-lg font-semibold"
+            style={{ color: isLoading ? '#64748B' : '#0F172A' }}
+          >
             {isLoading ? 'Signing in...' : 'Sign in with Google'}
           </Text>
         </TouchableOpacity>

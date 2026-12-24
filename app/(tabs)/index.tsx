@@ -4,9 +4,11 @@ import { Link, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GUEST_ID, useVocabStore } from '../../src/data/vocab';
+import { confirmSignOut } from '../../src/stores/signOutPrompt';
 import { getUnitForLesson } from '../../src/data/course/units';
 import { useCourseStore } from '../../src/stores/course';
 import CoursePath from '../../src/components/CoursePath';
+import UserAvatar from '../../src/components/UserAvatar';
 import { useAuthStore } from '../../src/stores/auth';
 import { useSrsStore } from '../../src/stores/srs';
 import { useMistakesStore } from '../../src/stores/mistakes';
@@ -45,7 +47,6 @@ const Home = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const user = useAuthStore(s => s.user);
-  const clearUser = useAuthStore(s => s.clearUser);
   const onboardingName = useVocabStore(s => s.userName);
   const uid = user?.id || GUEST_ID;
   const [menuVisible, setMenuVisible] = useState(false);
@@ -102,8 +103,8 @@ const Home = () => {
         <View style={{ paddingTop: insets.top  }} className="px-5 pb-4">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center flex-1">
-              <View style={{ backgroundColor: '#E5E7EB' }} className="w-10 h-10 rounded-full items-center justify-center mr-3">
-                <Text className="text-base">👤</Text>
+              <View className="mr-3">
+                <UserAvatar photo={user?.photo} size={40} />
               </View>
               <View>
                 <Text className="text-ink text-sm">Namaste,</Text>
@@ -141,11 +142,15 @@ const Home = () => {
               <TouchableOpacity className="px-4 py-3 border-b" style={{ borderColor: '#E5E7EB' }} onPress={() => { setMenuVisible(false); router.push('/support'); }}>
                 <Text className="text-ink text-base font-semibold">📧 Support</Text>
               </TouchableOpacity>
-              <TouchableOpacity className="px-4 py-3 " style={{ borderColor: '#E5E7EB' }} onPress={() => { setMenuVisible(false); router.push('/about'); }}>
+              <TouchableOpacity className="px-4 py-3" style={{ borderColor: '#E5E7EB', borderBottomWidth: user ? 1 : 0 }} onPress={() => { setMenuVisible(false); router.push('/about'); }}>
                 <Text className="text-ink text-base font-semibold">ℹ️ About</Text>
               </TouchableOpacity>
               {user && (
-                <TouchableOpacity className="px-4 py-3" onPress={() => { setMenuVisible(false); clearUser(); }}>
+                <TouchableOpacity className="px-4 py-3" onPress={() => {
+                  setMenuVisible(false);
+                  // iOS drops a modal opened while another is still closing.
+                  setTimeout(confirmSignOut, 300);
+                }}>
                   <Text style={{ color: colors.danger }} className="text-base font-semibold">🚪 Sign Out</Text>
                 </TouchableOpacity>
               )}
