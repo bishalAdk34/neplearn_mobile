@@ -5,6 +5,7 @@ import { speak } from '../../services/tts';
 import type { IntroExercise } from '../../data/course/types';
 import { ExerciseProps, Instruction, SpeakButton } from './common';
 import WordArt from '../WordArt';
+import VoiceTip from '../VoiceTip';
 
 export default function IntroCard({ exercise, onReady }: ExerciseProps<IntroExercise>) {
   const { word } = exercise;
@@ -27,6 +28,7 @@ export default function IntroCard({ exercise, onReady }: ExerciseProps<IntroExer
         <Text style={{ color: colors.textSecondary }} className="text-lg mb-4">{word.roman}</Text>
         <SpeakButton text={word.nepali} lang="ne-NP" />
       </View>
+      <VoiceTip text={word.nepali} />
     </View>
   );
 }

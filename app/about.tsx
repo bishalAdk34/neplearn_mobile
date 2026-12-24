@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Platform, Image } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Platform, Image, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -104,6 +104,16 @@ const About = () => {
           >
             <Text className="text-white font-semibold text-base">Join the Journey</Text>
           </TouchableOpacity>
+        </View>
+
+        {/* Voice credits: the CC BY-SA license of the female voice requires attribution */}
+        <View className="px-5 items-center">
+          <Text style={{ color: colors.textSecondary }} className="text-xs text-center leading-5">
+            Nepali voices made with Piper. The woman's voice is trained on Google's{' '}
+            <Text className="underline" onPress={() => Linking.openURL('https://www.openslr.org/43/')}>Nepali speech data (OpenSLR 43)</Text>
+            , licensed under{' '}
+            <Text className="underline" onPress={() => Linking.openURL('https://creativecommons.org/licenses/by-sa/4.0/')}>CC BY-SA 4.0</Text>.
+          </Text>
         </View>
 
         {/* Footer */}

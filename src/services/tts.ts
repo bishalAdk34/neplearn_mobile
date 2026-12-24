@@ -1,6 +1,6 @@
 import * as Speech from 'expo-speech';
 import { Audio } from 'expo-av';
-import { useSettingsStore, TTS_RATES } from '../stores/settings';
+import { useSettingsStore, TTS_RATES, type TtsVoice } from '../stores/settings';
 import { neAudio } from '../data/audioManifest';
 import { audioKey } from '../utils/audioKey';
 
@@ -54,9 +54,13 @@ async function speakViaUrl(text: string, lang: string): Promise<void> {
 /** The bundled clip currently playing, so a new tap stops it instead of overlapping. */
 let currentClip: Audio.Sound | null = null;
 
-/** Bundled pre-generated clip for this text, if scripts/generate-audio.ts made one. */
-export function getBundledClip(text: string): number | undefined {
-  return neAudio[audioKey(text)];
+/**
+ * Bundled pre-generated clip for this text, if scripts/generate-audio.ts made one.
+ * Falls back to the female clip, which beats a robotic device voice.
+ */
+export function getBundledClip(text: string, voice: TtsVoice): number | undefined {
+  const key = audioKey(text);
+  return neAudio[voice]?.[key] ?? neAudio.female[key];
 }
 
 async function playBundled(asset: number, rate: number): Promise<void> {
@@ -85,12 +89,12 @@ async function playBundled(asset: number, rate: number): Promise<void> {
 export async function speak(
   text: string,
   lang: string = 'ne-NP',
-  opts?: { rate?: number }
+  opts?: { rate?: number; voice?: TtsVoice }
 ): Promise<void> {
   const rate = opts?.rate ?? TTS_RATES[useSettingsStore.getState().ttsSpeed];
 
   if (lang === 'ne-NP') {
-    const clip = getBundledClip(text);
+    const clip = getBundledClip(text, opts?.voice ?? useSettingsStore.getState().ttsVoice);
     if (clip !== undefined) {
       try {
         // TTS_RATES are tuned for robotic device voices (normal = 0.8). Clips are already
