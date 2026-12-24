@@ -13,6 +13,9 @@ import os
 
 from piper_tts import PiperVoice, SynthesisConfig
 
+# Windows pipes default to a legacy code page, which would garble Devanagari.
+sys.stdin.reconfigure(encoding="utf-8")
+
 model, speaker, length = sys.argv[1], int(sys.argv[2]), float(sys.argv[3])
 voice = PiperVoice.load(model)
 cfg = SynthesisConfig(speaker_id=speaker, length_scale=length)
@@ -29,6 +32,7 @@ try:
         subprocess.run(
             ["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-ac", "1", "-b:a", "48k", job["out"]],
             check=True,
+            stdin=subprocess.DEVNULL,  # or ffmpeg eats bytes of our job list
         )
         print("ok " + job["out"], flush=True)
 finally:

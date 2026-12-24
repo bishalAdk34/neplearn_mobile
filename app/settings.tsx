@@ -10,7 +10,9 @@ import { useSettingsStore, TtsSpeed, LearningDirection } from '../src/stores/set
 import { useNotifPromptStore } from '../src/stores/notifPrompt';
 import { useAiQuotaStore, DAILY_AI_LIMIT, AI_PROVIDERS, AiProvider } from '../src/stores/aiQuota';
 import { testApiKey } from '../src/services/ai';
+import { speak } from '../src/services/tts';
 import { DIRECTION_OPTIONS } from '../src/utils/direction';
+import { VOICE_OPTIONS } from '../src/utils/voice';
 import { confirmSignOut } from '../src/stores/signOutPrompt';
 import { supabase } from '../src/services/supabase';
 import {
@@ -72,6 +74,7 @@ const Settings = () => {
   const [timePickerVisible, setTimePickerVisible] = useState(false);
   const [wodPickerVisible, setWodPickerVisible] = useState(false);
   const [speedPickerVisible, setSpeedPickerVisible] = useState(false);
+  const [voicePickerVisible, setVoicePickerVisible] = useState(false);
   const [goalPickerVisible, setGoalPickerVisible] = useState(false);
   const [directionPickerVisible, setDirectionPickerVisible] = useState(false);
   const [quickActionsVisible, setQuickActionsVisible] = useState(false);
@@ -81,6 +84,8 @@ const Settings = () => {
   const [isTesting, setIsTesting] = useState(false);
   const ttsSpeed = useSettingsStore(s => s.ttsSpeed);
   const setTtsSpeed = useSettingsStore(s => s.setTtsSpeed);
+  const ttsVoice = useSettingsStore(s => s.ttsVoice);
+  const setTtsVoice = useSettingsStore(s => s.setTtsVoice);
   const dailyGoalXp = useSettingsStore(s => s.dailyGoalXp);
   const setDailyGoalXp = useSettingsStore(s => s.setDailyGoalXp);
   const learningDirection = useSettingsStore(s => s.learningDirection);
@@ -180,6 +185,15 @@ const Settings = () => {
 
       <ScrollView contentContainerStyle={{ paddingBottom: 100, paddingHorizontal: 20 }} showsVerticalScrollIndicator={false}>
         <View className="bg-white overflow-hidden mb-6" style={{ borderRadius: 16 }}>
+          <TouchableOpacity
+            className="px-4 py-4 flex-row justify-between items-center border-b" style={{ borderColor: '#E5E7EB' }}
+            onPress={() => setVoicePickerVisible(true)}
+          >
+            <Text className="text-ink text-base">Nepali Voice</Text>
+            <Text style={{ color: colors.textSecondary }} className="text-base">
+              {VOICE_OPTIONS.find(o => o.value === ttsVoice)?.label || 'Woman'}
+            </Text>
+          </TouchableOpacity>
           <TouchableOpacity
             className="px-4 py-4 flex-row justify-between items-center border-b" style={{ borderColor: '#E5E7EB' }}
             onPress={() => setSpeedPickerVisible(true)}
@@ -418,6 +432,42 @@ const Settings = () => {
                 </TouchableOpacity>
               );
             })}
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      <Modal visible={voicePickerVisible} transparent animationType="slide" onRequestClose={() => setVoicePickerVisible(false)}>
+        <TouchableOpacity className="flex-1 justify-end" activeOpacity={1} onPress={() => setVoicePickerVisible(false)}>
+          <View className="bg-white pt-6 pb-10 px-5" style={{ borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
+            <Text className="text-ink text-lg font-bold mb-4 text-center">Nepali Voice</Text>
+            {VOICE_OPTIONS.map(opt => {
+              const selected = opt.value === ttsVoice;
+              return (
+                <View key={opt.value} className="flex-row items-center border-b" style={{ borderColor: '#E5E7EB' }}>
+                  <TouchableOpacity
+                    className="p-3"
+                    onPress={() => speak('नमस्ते', 'ne-NP', { voice: opt.value })}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Play sample: ${opt.label}`}
+                  >
+                    <Ionicons name="volume-high-outline" size={22} color={colors.primary} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    className="flex-1 py-4 px-2 flex-row items-center justify-between"
+                    onPress={() => {
+                      setTtsVoice(opt.value);
+                      setVoicePickerVisible(false);
+                    }}
+                  >
+                    <Text className={`text-base ${selected ? 'text-brand font-bold' : 'text-ink'}`}>{opt.label}</Text>
+                    {selected && <Text className="text-brand text-lg">✓</Text>}
+                  </TouchableOpacity>
+                </View>
+              );
+            })}
+            <Text className="text-xs mt-4 text-center" style={{ color: colors.textSecondary }}>
+              For words and lessons. AI tutor replies use your phone's own voice.
+            </Text>
           </View>
         </TouchableOpacity>
       </Modal>

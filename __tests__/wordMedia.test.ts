@@ -18,7 +18,9 @@ jest.mock('expo-speech', () => ({
   stop: jest.fn(),
   speak: (...args: unknown[]) => mockSpeechSpeak(...args),
 }));
-jest.mock('../src/data/audioManifest', () => ({ neAudio: { 'नमस्ते': 42 } }));
+jest.mock('../src/data/audioManifest', () => ({
+  neAudio: { female: { 'नमस्ते': 42, 'पानी': 43 }, male: { 'नमस्ते': 52 } },
+}));
 jest.mock('../src/data/wordImages', () => ({ wordImages: { 163: 7 } }));
 
 function fakeSound() {
@@ -68,6 +70,23 @@ describe('speak', () => {
     expect(mockCreate).toHaveBeenCalledWith(42, { shouldPlay: false });
     expect(mockPlay).toHaveBeenCalled();
     expect(mockSpeechSpeak).not.toHaveBeenCalled();
+  });
+
+  it('plays the voice chosen in settings, or the one passed in', async () => {
+    const { speak } = require('../src/services/tts');
+    const { useSettingsStore } = require('../src/stores/settings');
+    useSettingsStore.setState({ ttsVoice: 'male' });
+    try {
+      await speak('नमस्ते', 'ne-NP');
+      expect(mockCreate).toHaveBeenLastCalledWith(52, { shouldPlay: false });
+      await speak('नमस्ते', 'ne-NP', { voice: 'female' });
+      expect(mockCreate).toHaveBeenLastCalledWith(42, { shouldPlay: false });
+      // No male clip: use the female one rather than the device voice.
+      await speak('पानी', 'ne-NP');
+      expect(mockCreate).toHaveBeenLastCalledWith(43, { shouldPlay: false });
+    } finally {
+      useSettingsStore.setState({ ttsVoice: 'female' });
+    }
   });
 
   it('falls back to device TTS for text without a clip', async () => {

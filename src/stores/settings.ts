@@ -5,6 +5,9 @@ import type { PersistStorage } from 'zustand/middleware';
 
 export type TtsSpeed = 'slow' | 'normal' | 'fast';
 
+/** Which set of bundled Nepali clips to play (keys of `neAudio`). */
+export type TtsVoice = 'female' | 'male';
+
 export type LearningDirection = 'en-to-ne' | 'ne-to-en';
 
 export const TTS_RATES: Record<TtsSpeed, number> = {
@@ -15,9 +18,14 @@ export const TTS_RATES: Record<TtsSpeed, number> = {
 
 type SettingsState = {
   ttsSpeed: TtsSpeed;
+  ttsVoice: TtsVoice;
+  /** The in-lesson voice tip (VoiceTip) was shown, or a voice was picked. */
+  voiceTipSeen: boolean;
   dailyGoalXp: number;
   learningDirection: LearningDirection;
   setTtsSpeed: (speed: TtsSpeed) => void;
+  setTtsVoice: (voice: TtsVoice) => void;
+  markVoiceTipSeen: () => void;
   setDailyGoalXp: (xp: number) => void;
   setLearningDirection: (direction: LearningDirection) => void;
 };
@@ -44,9 +52,13 @@ export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
       ttsSpeed: 'normal',
+      ttsVoice: 'female',
+      voiceTipSeen: false,
       dailyGoalXp: 50,
       learningDirection: 'en-to-ne',
       setTtsSpeed: (speed) => set({ ttsSpeed: speed }),
+      setTtsVoice: (voice) => set({ ttsVoice: voice, voiceTipSeen: true }),
+      markVoiceTipSeen: () => set({ voiceTipSeen: true }),
       setDailyGoalXp: (xp) => set({ dailyGoalXp: xp }),
       setLearningDirection: (direction) => set({ learningDirection: direction }),
     }),
