@@ -21,6 +21,7 @@ import { networkManager } from '../src/services/network';
 import { syncManager } from '../src/services/syncManager';
 import { NetworkProvider } from '../src/contexts/NetworkContext';
 import NotificationPromptModal from '../src/components/NotificationPromptModal';
+import SignOutModal from '../src/components/SignOutModal';
 import { maybeShowNotifPrompt } from '../src/stores/notifPrompt';
 import { ErrorBoundary } from '../src/components/ErrorBoundary';
 import { getMissingConfigKeys } from '../src/config';
@@ -479,6 +480,7 @@ export default function RootLayout() {
           </SafeAreaView>
 
           <NotificationPromptModal />
+          <SignOutModal />
 
         </NetworkProvider>
       </SafeAreaProvider>

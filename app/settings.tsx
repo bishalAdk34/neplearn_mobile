@@ -11,6 +11,7 @@ import { useNotifPromptStore } from '../src/stores/notifPrompt';
 import { useAiQuotaStore, DAILY_AI_LIMIT, AI_PROVIDERS, AiProvider } from '../src/stores/aiQuota';
 import { testApiKey } from '../src/services/ai';
 import { DIRECTION_OPTIONS } from '../src/utils/direction';
+import { confirmSignOut } from '../src/stores/signOutPrompt';
 import { supabase } from '../src/services/supabase';
 import {
   getPrefs,
@@ -359,19 +360,7 @@ const Settings = () => {
           <TouchableOpacity
             className="bg-white overflow-hidden mb-6"
             style={{ borderRadius: 16 }}
-            onPress={() => {
-              Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                  text: 'Sign Out',
-                  style: 'destructive',
-                  onPress: async () => {
-                    await useAuthStore.getState().clearUser();
-                    router.dismissTo('/');
-                  },
-                },
-              ]);
-            }}
+            onPress={confirmSignOut}
           >
             <View className="px-4 py-4 items-center">
               <Text style={{ color: colors.danger }} className="text-base font-semibold">Sign Out</Text>

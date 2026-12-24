@@ -1,7 +1,9 @@
 import { create } from 'zustand';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../services/supabase';
 import { upsertProfile } from '../services/db';
 import { clearQueueForUser } from '../services/offlineQueue';
+import { signOutGoogle } from '../services/googleAuth';
 import type { AuthChangeEvent, Session, Subscription } from '@supabase/supabase-js';
 
 export type User = {
@@ -24,6 +26,12 @@ type AuthState = {
 
 let authSubscription: Subscription | null = null;
 
+/** Google's photo arrives as `picture` or `avatar_url`, depending on the sign-in flow. */
+function photoFromSession(session: Session): string | undefined {
+  const meta = session.user.user_metadata;
+  return meta?.picture || meta?.avatar_url || undefined;
+}
+
 export const useAuthStore = create<AuthState>()((set) => ({
   user: null,
   session: null,
@@ -35,7 +43,18 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
   clearUser: async () => {
     const uid = useAuthStore.getState().user?.id;
-    if (supabase) await supabase.auth.signOut();
+    if (supabase) {
+      try {
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+      } catch (e) {
+        // Supabase keeps the saved session when the server can't be reached,
+        // which would sign the user back in on next launch. Remove it ourselves.
+        console.warn('Supabase sign-out failed, removing local session:', e);
+        await AsyncStorage.removeItem(supabase.auth.storageKey);
+      }
+    }
+    await signOutGoogle();
     set({ user: null, session: null });
     if (uid) await clearQueueForUser(uid);
   },
@@ -58,7 +77,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
               id: session.user.id,
               name: session.user.user_metadata?.name || 'User',
               email: session.user.email || '',
-              photo: session.user.user_metadata?.picture || undefined,
+              photo: photoFromSession(session),
             },
           });
         }
@@ -80,7 +99,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
       if (session) {
         const name = session.user.user_metadata?.name || 'User';
         const email = session.user.email || '';
-        const photo = session.user.user_metadata?.picture || undefined;
+        const photo = photoFromSession(session);
         set({
           session,
           user: { id: session.user.id, name, email, photo },

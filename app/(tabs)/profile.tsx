@@ -7,8 +7,10 @@ import { useVocabStore } from '../../src/data/vocab';
 import { categories, getWordsByCategory, GUEST_ID } from '../../src/data/vocab';
 import { getTotalXp, getStreak } from '../../src/services/db';
 import { getAchievementStatuses, type AchievementStatus } from '../../src/data/achievements';
+import { confirmSignOut } from '../../src/stores/signOutPrompt';
 import { colors } from '../../src/theme';
 import { ScreenHeader } from '../../src/components/ui';
+import UserAvatar from '../../src/components/UserAvatar';
 
 const Profile = () => {
   const router = useRouter();
@@ -62,7 +64,7 @@ const Profile = () => {
         {/* Avatar & Greeting */}
         <View className="items-center mb-8">
           <View className="w-24 h-24 rounded-full items-center justify-center mb-4" style={{ backgroundColor: '#E8E4DF', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 4 }}>
-            <Ionicons name="person-outline" size={40} color={colors.textTertiary} />
+            <UserAvatar photo={user?.photo} size={96} />
           </View>
           <Text className="text-3xl font-bold mb-2" style={{ fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif', color: '#1F2937' }}>Namaste, {firstName}</Text>
           <Text style={{ color: colors.textSecondary }} className="text-sm">Continue your journey to mastery</Text>
@@ -145,7 +147,16 @@ const Profile = () => {
             ))}
           </View>
         </View>
-       
+
+        {!isGuest && (
+          <TouchableOpacity
+            className="bg-white mx-5 mb-8 py-4 items-center"
+            style={{ borderRadius: 20 }}
+            onPress={confirmSignOut}
+          >
+            <Text style={{ color: colors.danger }} className="text-base font-semibold">Sign Out</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
 
 
